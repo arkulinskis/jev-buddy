@@ -129,6 +129,7 @@ tools/                     check.py, assets.py, build_icons.py, make_icons.py, u
 - **Restyle:** tokens at the top of app.css (light and dark blocks), fonts in head_html, the spinner in theme.css
   (`python -I APP_MAKER/tools/loaders.py apply jevbuddy <preset>`), `LEGAL_THEME` in startup.py.
 - **Icon:** edit theme/assets/icon.svg, `python -I tools/make_icons.py`, then `python tools/assets.py`.
+- **Supporter payments** (kit `item`, off until App Secret `stripe_secret_key`): products in server_code/items_config.py (`"kind": "support"`), the link via `support.on()` / `support.choose()` (client_code/support.py). Never lock anything with them; shared kit files are edited only in APP_MAKER/template-forms.
 
 ## Gotchas
 

@@ -15,4 +15,6 @@ window.JB_TOAST = state.toast  # the JavaScript engine (jb.js: "Copied to the cl
 state.set_me(anvil.server.call("get_me"))
 if state.me():
     legal.refresh_soon()
+from . import items  # payments: free until the App Secret stripe_secret_key is set
+items.handle_return()
 router.start()

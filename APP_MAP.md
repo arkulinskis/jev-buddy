@@ -55,6 +55,7 @@ around them with an offset instead of whole files.
   `Items/SearchHit`; keys in `Layouts/Shell._key`; Learn scrolls to `#learn/<chapter>/<section>`.
 - Facelift: eyebrows, gradient hero text, radial glows, one-side borders and the pulsing dot removed; motion on the kit
   tokens; small print raised to 12px; `--c-faint` darkened (light) / lightened (dark) for AA. Fonts kept (identity).
+- **Supporter payments** (kit `item`, off until App Secret `stripe_secret_key`): `client_code/support.py` (`support.on()` shows the link, `support.choose()` the $5 / $15 / $34 choice, `support.is_supporter()` the thank-you line); products in `server_code/items_config.py`; shared kit `Items.py` / `items.py` / Dialogs ItemOffer + ItemSales. Never gate anything with it. A new product = one PRODUCTS entry with `"kind": "support"`.
 <!-- /NOTES -->
 
 ## Pages (`client_code/router.py`)
