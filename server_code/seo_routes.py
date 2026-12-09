@@ -66,7 +66,7 @@ SEO = {
   ]
  ],
  "free": True,
- "site": "https://jev-buddy.anvil.app",
+ "site": "https://jevbuddy.yourupskill.com",
  "updated": "2026-11-16",
  "icon": "icon-512.png",
  "colors": {

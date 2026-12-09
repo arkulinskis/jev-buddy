@@ -13,7 +13,7 @@ calls what, so changes don't need a re-read of the code. Regenerate it after eve
 
 **Where it lives:**
 - Folder `C:\Users\arkvi\Documents\CLAUDE\jev-buddy-forms\` = the git clone of **github.com/arkulinskis/jev-buddy**, branch `master`.
-  "git" layout: the folder *is* the Anvil app. Anvil pulls master; pushing is the deploy. Live: **https://jev-buddy.anvil.app**.
+  "git" layout: the folder *is* the Anvil app. Anvil pulls master; pushing is the deploy. Live: **https://jevbuddy.yourupskill.com**.
 - Converted to native Anvil Forms on branch `forms` from the JavaScript-template version, merged to master
   2026-11-07. The old folder `jev-buddy` (source layout + tools/deploy.py) is retired: its deploy.py refuses
   to run. Its old guide (`jev-buddy\.claude\skills\jevbuddy\SKILL.md`) still holds product recipes and content notes from the JavaScript
