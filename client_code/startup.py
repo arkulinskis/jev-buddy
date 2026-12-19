@@ -8,7 +8,7 @@ from . import session_guard
 
 session_guard.start()  # an expired server session reloads quietly instead of "Session expired, refresh now"
 
-LEGAL_THEME = {"accent": "#4f46e5"}  # colours for the Privacy & Terms page (match --c-brand in app.css)
+LEGAL_THEME = {"accent": "#E30613"}  # colours for the Privacy & Terms page (match --c-brand in app.css)
 
 legal.setup(LEGAL_THEME)
 window.JB_TOAST = state.toast  # the JavaScript engine (jb.js: "Copied to the clipboard") shows toasts through Python
