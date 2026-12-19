@@ -1,35 +1,351 @@
 <anvil-form layout="Jev_Buddy.Layouts.Shell">
   <anvil-block slot="content">
-    <div class="page-landing">
+    <div class="page-landing lpc-root">
+      <style>
+/* Landing: Swiss / International Modernist (UI Design Handbook style 03, palette A Classic red).
+   Header, footer, buttons and the colour tokens live in theme/assets/app.css (the whole app shares the look);
+   this block is the landing composition only: 12-column grid, red section numbers, figures, ruled blocks.
+   Colours are tokens so the dark theme works; code slabs stay black in both themes. */
+/* base */
+.lpc-root { font: 400 16px/1.55 var(--lpc-sans); color: var(--c-ink); }
+.lpc-root h1, .lpc-root h2, .lpc-root h3 { font-family: var(--lpc-sans); color: var(--c-ink); letter-spacing: -.035em; word-spacing: .1em; }
+.lpc-root .lpc-fig .t-big, .lpc-root .lpc-fig .t-act { word-spacing: 3px; }
+.lpc-root .ui-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.lpc-root .lp-section { padding: 0; margin-top: 88px; }
+.lpc-root .lp-section > .ui-wrap { border-top: 2px solid var(--c-ink); padding-top: 20px; }
+.lpc-root .lpc-label { font: 700 .72rem/1.2 var(--lpc-sans); text-transform: uppercase; letter-spacing: .14em; color: var(--c-ink); }
+.lpc-root .lpc-label.red { color: var(--c-brand); }
+
+/* numbered section head: big red number in 3 columns, heading in 9 */
+.lpc-root .lp-head { text-align: left; max-width: none; margin: 0 0 40px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; align-items: start; }
+.lpc-root .lpc-num { grid-column: 1 / span 3; font: 900 clamp(3.4rem, 7vw, 6rem)/.82 var(--lpc-sans); color: var(--c-brand); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.lpc-root .lp-head > .lpc-headtext { grid-column: 4 / span 9; }
+.lpc-root .lp-head h2 { font: 800 clamp(1.9rem, 3.6vw, 3rem)/1.02 var(--lpc-sans); letter-spacing: -.04em; margin: 0 0 14px; max-width: 18ch; }
+.lpc-root .lp-head p { color: var(--c-muted); font-size: 1.08rem; margin: 0; max-width: 56ch; }
+.lpc-root .lpc-body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; }
+.lpc-root .lpc-body > * { grid-column: 4 / span 9; min-width: 0; }
+
+/* 01 hero */
+.lpc-root .lp-hero { padding: 0; }
+.lpc-root .lp-hero > .ui-wrap { display: block; padding-top: 0; padding-bottom: 0; }
+.lpc-root .lpc-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--c-ink); }
+.lpc-root .lpc-meta > div { padding: 14px 16px 14px 0; border-right: 1px solid var(--c-ink); min-width: 0; }
+.lpc-root .lpc-meta > div + div { padding-left: 16px; }
+.lpc-root .lpc-meta > div:last-child { border-right: 0; }
+.lpc-root .lpc-meta b { display: block; font: 700 .7rem/1.2 var(--lpc-sans); text-transform: uppercase; letter-spacing: .14em; color: var(--c-faint); margin-bottom: 4px; }
+.lpc-root .lpc-meta span { font: 500 .86rem/1.3 var(--lpc-mono); color: var(--c-ink); overflow-wrap: anywhere; }
+.lpc-root .lpc-hero-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; padding: 40px 0 48px; align-items: start; }
+.lpc-root .lpc-hero-copy { grid-column: 1 / span 6; min-width: 0; }
+.lpc-root .lpc-eyebrow { border-top: 6px solid var(--c-brand); padding-top: 14px; width: 9rem; margin-bottom: 22px; white-space: nowrap; }
+.lpc-root .lp-hero h1 { font: 900 clamp(3rem, 6.4vw, 5.6rem)/.92 var(--lpc-sans); letter-spacing: -.055em; word-spacing: .14em; margin: 0 0 28px; max-width: 10ch; }
+.lpc-root .lp-hero h1 em { font-style: normal; color: var(--c-brand); display: block; }
+.lpc-root .lp-lead { font-size: 1.1rem; line-height: 1.55; color: var(--c-ink); max-width: 34em; margin: 0 0 28px; }
+.lpc-root .lp-cta { display: flex; gap: 0; flex-wrap: wrap; }
+.lpc-root .lp-cta .ui-btn { min-height: 56px; padding: 14px 22px; }
+.lpc-root .lp-cta .ui-btn + .ui-btn { border-left: 0; }
+.lpc-root .lp-cta .ui-btn.primary + .ui-btn { border-left: 1px solid var(--c-ink); }
+.lpc-root .lp-cta .ui-ic { width: 18px; height: 18px; }
+.lpc-root .lp-proof { margin-top: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; font-size: .9rem; color: var(--c-ink); max-width: 34em; }
+.lpc-root .lp-proof span, .lpc-root .lp-proof a { display: flex; gap: 8px; align-items: center; padding: 10px 0; border-top: 1px solid var(--c-ink); }
+.lpc-root .lp-proof .ui-ic { color: var(--c-brand); width: 16px; height: 16px; }
+.lpc-root .lp-proof a { color: var(--c-brand); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.lpc-root .lpc-fig { grid-column: 7 / span 6; margin: 0; min-width: 0; }
+.lpc-root .lpc-fig svg { display: block; width: 100%; height: auto; }
+.lpc-root .lpc-fig figcaption { margin-top: 12px; display: flex; justify-content: space-between; gap: 16px; font: 500 .78rem/1.4 var(--lpc-mono); color: var(--c-muted); border-top: 1px solid var(--c-ink); padding-top: 10px; }
+.lpc-root .lpc-fig .t-lbl { font: 700 11px var(--lpc-sans); letter-spacing: .14em; text-transform: uppercase; }
+.lpc-root .lpc-fig .t-body { font: 500 16px var(--lpc-sans); }
+.lpc-root .lpc-fig .t-name { font: 500 14px var(--lpc-mono); }
+.lpc-root .lpc-fig .t-big { font: 900 34px var(--lpc-sans); letter-spacing: -1.5px; }
+.lpc-root .lpc-fig .t-val { font: 600 13px var(--lpc-mono); }
+.lpc-root .lpc-fig .t-act { font: 800 24px var(--lpc-sans); letter-spacing: -.8px; }
+
+/* Fig. 2: the live decision terminal (Components/Hero), redrawn as a ruled table */
+.lpc-root .lpc-live { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; border-top: 2px solid var(--c-ink); padding-top: 16px; }
+.lpc-root .lpc-live > .lpc-live-lbl { grid-column: 1 / span 3; }
+.lpc-root .lpc-live > .lpc-live-lbl p { margin: 8px 0 0; color: var(--c-muted); font-size: .9rem; max-width: 22ch; }
+.lpc-root .lpc-live > .lpc-live-term { grid-column: 4 / span 9; min-width: 0; }
+.lpc-root .lp-art { position: relative; }
+.lpc-root .lp-term { background: var(--c-bg); color: var(--c-ink); border: 1px solid var(--c-ink); border-radius: 0; box-shadow: none; }
+.lpc-root .lp-term-bar { background: var(--c-ink); color: var(--c-bg); border-bottom: 0; font: 500 .8rem/1.3 var(--lpc-mono); padding: 10px 14px; }
+.lpc-root .lp-term-bar i { display: none; }
+.lpc-root .lp-term-bar span { margin-left: 0; }
+.lpc-root .lp-term-bar b { color: var(--c-brand-ink); background: var(--c-brand); padding: 3px 8px; }
+.lpc-root .lp-term-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; padding: 0; }
+.lpc-root .lp-term-in > div { padding: 16px 18px; min-width: 0; }
+.lpc-root .lp-term-in > div + div { border-left: 1px solid var(--c-ink); }
+.lpc-root .lp-term .lbl { font: 700 .7rem/1.2 var(--lpc-sans); letter-spacing: .14em; color: var(--c-brand); margin-bottom: 10px; }
+.lpc-root .lp-state { font: 500 1.05rem/1.45 var(--lpc-sans); color: var(--c-ink); min-height: 4.4em; }
+.lpc-root .lp-state .caret { background: var(--c-brand); width: 3px; }
+.lpc-root .lp-a { grid-template-columns: 110px minmax(0, 1fr) 76px; font: 500 .8rem/1.2 var(--lpc-mono); padding-bottom: 8px; border-bottom: 1px solid var(--c-line); }
+.lpc-root .lp-a .nm { color: var(--c-ink); }
+.lpc-root .lp-a .tr { height: 8px; border-radius: 0; background: var(--c-surface-2); }
+.lpc-root .lp-a .tr b { border-radius: 0; background: var(--c-ink); }
+.lpc-root .lp-a:first-child .tr b { background: var(--c-brand); }
+.lpc-root .lp-a .v { color: var(--c-ink); font-weight: 600; }
+.lpc-root .lp-term-foot { border-top: 1px solid var(--c-ink); font: 500 .76rem/1 var(--lpc-mono); color: var(--c-muted); padding: 12px 18px; }
+.lpc-root .lp-term-foot b { color: var(--c-ink); font-weight: 600; }
+.lpc-root .lp-float { top: -1px; right: -1px; bottom: auto; border-radius: 0; box-shadow: none; border: 0; background: var(--c-brand); color: var(--c-brand-ink); font: 700 .72rem/1.2 var(--lpc-sans); text-transform: uppercase; letter-spacing: .1em; padding: 11px 14px; }
+.lpc-root .lp-float .ui-ic { color: var(--c-brand-ink); }
+
+/* 02 video */
+.lpc-root .ytf .ytf-in { display: block; max-width: none; }
+.lpc-root .ytf .ytf-copy h2 { margin: 0 0 14px; }
+.lpc-root .ytf .ytf-copy p { color: var(--c-muted); }
+.lpc-root .ytf .ytf-link { color: var(--c-ink); font: 700 .82rem/1.2 var(--lpc-sans); text-transform: uppercase; letter-spacing: .1em; margin-top: 18px; display: inline-flex; }
+.lpc-root .ytf .ytf-frame { border-radius: 0; border: 1px solid var(--c-ink); box-shadow: none; }
+.lpc-root .ytf .ytf-len { border-radius: 0; background: var(--c-brand); }
+.lpc-root .ytf .ytf-note { font: 500 .76rem/1.4 var(--lpc-mono); color: var(--c-muted); }
+.lpc-root .lpc-video { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 2fr); gap: 0 24px; align-items: end; }
+
+/* 03 numbers */
+.lpc-root .lp-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); border: 0; border-radius: 0; background: none; }
+.lpc-root .lp-stats > div { padding: 0 20px 18px 0; border-right: 1px solid var(--c-ink); }
+.lpc-root .lp-stats > div + div { padding-left: 20px; }
+.lpc-root .lp-stats > div:last-child { border-right: 0; }
+.lpc-root .lp-stats b { white-space: nowrap; font: 900 clamp(1.8rem, 3.6vw, 3.1rem)/.95 var(--lpc-sans); letter-spacing: -.055em; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+.lpc-root .lp-stats b em { color: var(--c-brand); }
+.lpc-root .lp-stats span { color: var(--c-ink); font-size: .88rem; display: block; max-width: 16ch; }
+.lpc-root .lp-note { margin: 18px 0 0; font: 500 .76rem/1.5 var(--lpc-mono); color: var(--c-muted); border-top: 1px solid var(--c-ink); padding-top: 10px; }
+
+/* 04 LLM vs Jev */
+.lpc-root .lp-vs { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border-top: 1px solid var(--c-ink); }
+.lpc-root .lp-vs > .ui-card { padding: 18px 24px 0 0; min-width: 0; }
+.lpc-root .lp-vs > .ui-card + .ui-card { padding: 18px 0 0 24px; border-left: 1px solid var(--c-ink); }
+.lpc-root .lp-vs h3 { font: 800 1.35rem/1.1 var(--lpc-sans); margin: 0 0 14px; gap: 10px; }
+.lpc-root .lp-vs .bad { color: var(--c-faint); } .lpc-root .lp-vs .good { color: var(--c-brand); }
+.lpc-root .lp-vs ul { list-style: none; padding: 0; margin: 16px 0 0; color: var(--c-ink); font-size: .95rem; }
+.lpc-root .lp-vs li { padding: 10px 0; border-top: 1px solid var(--c-line); }
+.lpc-root .jb-code { --k: #FFFFFF; --s: #FF8D93; --n: #FFFFFF; --c: #9CA3AF; --f: #FFFFFF; --p: #D1D5DB; background: #111111; border: 0; border-radius: 0; box-shadow: none; color: #E5E5E5; }
+.lpc-root .jb-code-bar { background: #111111; border-bottom: 1px solid #3A3A3A; }
+.lpc-root .jb-code-bar .dots { display: none; }
+.lpc-root .jb-code-bar .title { color: #FFFFFF; font-family: var(--lpc-mono); }
+.lpc-root .jb-code-bar .copy { border-radius: 0; background: #111111; border-color: #6B7280; color: #FFFFFF; }
+.lpc-root .jb-code pre { font-family: var(--lpc-mono); }
+.lpc-root .jb-code .t-k { font-weight: 600; }
+
+/* 05 three question types */
+.lpc-root .lp-prims { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--c-ink); }
+.lpc-root .lp-prim { padding: 18px 24px 24px 0; gap: 12px; color: var(--c-ink) !important; transition: background 120ms ease; }
+.lpc-root .lp-prim + .lp-prim { padding-left: 24px; border-left: 1px solid var(--c-ink); }
+@media (hover: hover) and (pointer: fine) { .lpc-root .lp-prim:hover { transform: none; } .lpc-root .lp-prim:hover h3 { color: var(--c-brand); } }
+.lpc-root .lp-prim .jb-type { background: none !important; color: var(--c-brand) !important; padding: 0; border-radius: 0; font: 600 2rem/1 var(--lpc-mono); text-transform: none; letter-spacing: -.04em; }
+.lpc-root .lp-prim h3 { font: 800 1.3rem/1.1 var(--lpc-sans); margin: 6px 0 0; }
+.lpc-root .lp-prim p { color: var(--c-muted); font-size: .94rem; }
+.lpc-root .jb-prob .track, .lpc-root .jb-prob .fill { border-radius: 0; }
+.lpc-root .jb-prob .fill { background: #9CA3AF; }
+.lpc-root .jb-prob.top .fill { background: var(--c-brand); }
+.lpc-root .jb-prob .lbl, .lpc-root .jb-prob .val { font-family: var(--lpc-mono); color: var(--c-ink); }
+.lpc-root .jb-meter { border-radius: 0; height: 8px; background: var(--c-surface-2); border: 1px solid var(--c-ink); }
+.lpc-root .jb-meter i, .lpc-root .jb-scale-track i { border-radius: 0; width: 6px; height: 22px; border: 0; background: var(--c-brand); box-shadow: none; }
+.lpc-root .jb-meter-lbl, .lpc-root .jb-scale-ticks { font-family: var(--lpc-mono); color: var(--c-muted); }
+.lpc-root .jb-scale-track { border-radius: 0; height: 8px; background: var(--c-surface-2); border: 1px solid var(--c-ink); }
+.lpc-root .jb-scale-track b { border-radius: 0; background: var(--c-ink); }
+
+/* 06 steps as a numbered flow */
+.lpc-root .lp-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; counter-reset: s; }
+.lpc-root .lp-step { padding: 0 24px 0 0; position: relative; }
+.lpc-root .lp-step + .lp-step { padding-left: 24px; }
+.lpc-root .lp-step::before { counter-increment: s; content: "0" counter(s); position: static; display: block; font: 900 2.6rem/1 var(--lpc-sans); color: var(--c-ink); letter-spacing: -.05em;
+  padding-bottom: 14px; margin-bottom: 14px; border-bottom: 6px solid var(--c-ink); }
+.lpc-root .lp-step:last-child::before { color: var(--c-brand); border-bottom-color: var(--c-brand); }
+.lpc-root .lp-step:not(:last-child)::after { content: ""; position: absolute; top: 46px; right: -7px; width: 14px; height: 14px; border-top: 2px solid var(--c-ink); border-right: 2px solid var(--c-ink); transform: rotate(45deg); background: var(--c-bg); z-index: 1; }
+.lpc-root .lp-step h3 { font: 800 1.2rem/1.15 var(--lpc-sans); margin: 0 0 8px; }
+.lpc-root .lp-step .muted { color: var(--c-muted); font-size: .95rem; }
+
+/* 07 use cases as an index list */
+.lpc-root .anvil-role-lp-uses > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+.lpc-root .lp-use { padding: 16px 0; gap: 16px; color: var(--c-ink) !important; border: 0; border-top: 1px solid var(--c-ink); }
+.lpc-root .lp-use:hover h3 { color: var(--c-brand); }
+.lpc-root .lp-use .tile { border-radius: 0; background: var(--c-surface-2); color: var(--c-brand); width: 44px; height: 44px; border: 1px solid var(--c-ink); }
+.lpc-root .lp-use h3 { font: 800 1.05rem/1.2 var(--lpc-sans); }
+.lpc-root .lp-use p { color: var(--c-muted); }
+.lpc-root .lp-more { margin-top: 24px; }
+
+/* 08 roles */
+.lpc-root .lp-aud { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--c-ink); }
+.lpc-root .lp-aud > .ui-card { padding: 18px 24px 0 0; }
+.lpc-root .lp-aud > .ui-card + .ui-card { padding-left: 24px; border-left: 1px solid var(--c-ink); }
+.lpc-root .lp-aud .ui-ic { color: var(--c-brand); width: 32px; height: 32px; }
+.lpc-root .lp-aud h3 { font: 800 1.25rem/1.1 var(--lpc-sans); margin: 14px 0 10px; }
+.lpc-root .lp-aud ul { list-style: none; padding: 0; color: var(--c-ink); font-size: .93rem; }
+.lpc-root .lp-aud li { padding: 9px 0; border-top: 1px solid var(--c-line); }
+
+/* 09 open source: a full red block */
+.lpc-root .lpc-os-sec > .ui-wrap { border-top: 0; padding-top: 0; }
+.lpc-root .lp-band { border-radius: 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 24px; align-items: end; overflow: visible; }
+.lpc-root .lp-band::before { display: none; }
+.lpc-root .lp-band.lp-os { background: var(--c-brand); color: var(--c-brand-ink); border: 0; padding: 32px; }
+.lpc-root .lp-band.lp-os > .lpc-num { grid-column: 1 / span 3; color: var(--c-brand-ink); align-self: start; }
+.lpc-root .lp-band.lp-os > div:nth-child(2) { grid-column: 4 / span 9; }
+.lpc-root .lp-band.lp-os h2 { color: var(--c-brand-ink); font: 800 clamp(1.9rem, 3.6vw, 3rem)/1.02 var(--lpc-sans); letter-spacing: -.04em; margin: 0 0 14px; max-width: 18ch; }
+.lpc-root .lp-band.lp-os p { color: var(--c-brand-ink); max-width: 58ch; margin: 0; }
+.lpc-root .lp-band.lp-os .ui-row { grid-column: 4 / span 9; margin-top: 24px; }
+.lpc-root .lp-band.lp-os .ui-btn.primary { background: var(--c-bg); border-color: var(--c-brand-ink); color: var(--c-ink); }
+.lpc-root .lp-band.lp-os .ui-btn.primary:hover { background: var(--c-ink); border-color: var(--c-ink); color: var(--c-brand-ink); }
+
+/* 10 FAQ */
+.lpc-root .lp-faq { max-width: none; margin: 0; gap: 0; border-bottom: 1px solid var(--c-ink); }
+.lpc-root .lp-faq details { background: none; border: 0; border-top: 1px solid var(--c-ink); border-radius: 0; padding: 0; }
+.lpc-root .lp-faq summary { font: 700 1.05rem/1.3 var(--lpc-sans); padding: 18px 0; }
+.lpc-root .lp-faq summary::after { content: "+"; color: var(--c-brand); font: 500 1.6rem/1 var(--lpc-sans); }
+.lpc-root .lp-faq details[open] summary::after { content: "\2212"; }
+.lpc-root .lp-faq details p { color: var(--c-muted); max-width: 62ch; margin: 0 0 20px; }
+
+/* 11 closing: black block */
+.lpc-root .lpc-end > .ui-wrap { border-top: 0; padding-top: 0; }
+.lpc-root .lpc-end { margin-bottom: 72px; }
+.lpc-root .lp-band.lpc-black { background: var(--c-ink); color: var(--c-bg); padding: 40px 32px; }
+.lpc-root .lp-band.lpc-black > div:first-child { grid-column: 1 / span 7; }
+.lpc-root .lp-band.lpc-black h2 { color: var(--c-bg); font: 900 clamp(2.4rem, 5vw, 4.4rem)/.92 var(--lpc-sans); letter-spacing: -.06em; margin: 0 0 16px; }
+.lpc-root .lp-band.lpc-black p { color: color-mix(in srgb, var(--c-bg) 82%, var(--c-ink)); margin: 0; }
+.lpc-root .lp-band.lpc-black .ui-row { grid-column: 8 / span 5; justify-content: flex-end; flex-wrap: wrap; gap: 0; }
+.lpc-root .lp-band.lpc-black .ui-btn:not(.primary) { background: var(--c-ink); color: var(--c-bg); border-color: var(--c-bg); }
+.lpc-root .lp-band.lpc-black .ui-btn:not(.primary):hover { background: var(--c-bg); color: var(--c-ink); }
+
+@media (max-width: 960px) {
+  .lpc-root .lpc-hero-copy, .lpc-root .lpc-fig { grid-column: 1 / -1; }
+  .lpc-root .lpc-fig { margin-top: 40px; }
+  .lpc-root .lpc-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lpc-root .lpc-meta > div:nth-child(2) { border-right: 0; }
+  .lpc-root .lpc-meta > div:nth-child(3) { padding-left: 0; }
+  .lpc-root .lpc-meta > div:nth-child(n+3) { border-top: 1px solid var(--c-ink); }
+  .lpc-root .lpc-live > .lpc-live-lbl, .lpc-root .lpc-live > .lpc-live-term { grid-column: 1 / -1; }
+  .lpc-root .lpc-live > .lpc-live-lbl { margin-bottom: 16px; }
+  .lpc-root .lp-band.lpc-black > div:first-child, .lpc-root .lp-band.lpc-black .ui-row { grid-column: 1 / -1; justify-content: flex-start; margin-top: 20px; }
+  body:has(.lpc-root) .ui-footer-in { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .lpc-root .lp-section { margin-top: 64px; }
+  .lpc-root .lp-head { grid-template-columns: minmax(0, 1fr); }
+  .lpc-root .lpc-num, .lpc-root .lp-head > .lpc-headtext { grid-column: 1 / -1; }
+  .lpc-root .lpc-num { margin-bottom: 14px; font-size: 3.4rem; }
+  .lpc-root .lpc-body { grid-template-columns: minmax(0, 1fr); }
+  .lpc-root .lpc-body > * { grid-column: 1 / -1; }
+  .lpc-root .lpc-video { grid-template-columns: minmax(0, 1fr); }
+  .lpc-root .lp-term-in { grid-template-columns: minmax(0, 1fr); }
+  .lpc-root .lp-term-in > div + div { border-left: 0; border-top: 1px solid var(--c-ink); }
+  .lpc-root .lp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lpc-root .lp-stats > div:nth-child(2) { border-right: 0; }
+  .lpc-root .lp-stats > div:nth-child(3) { padding-left: 0; }
+  .lpc-root .lp-stats > div:nth-child(n+3) { border-top: 1px solid var(--c-ink); padding-top: 18px; }
+  .lpc-root .lp-vs, .lpc-root .lp-prims, .lpc-root .lp-steps, .lpc-root .lp-uses, .lpc-root .lp-aud { grid-template-columns: minmax(0, 1fr); }
+  .lpc-root .lp-vs > .ui-card, .lpc-root .lp-vs > .ui-card + .ui-card, .lpc-root .lp-prim, .lpc-root .lp-prim + .lp-prim,
+  .lpc-root .lp-aud > .ui-card, .lpc-root .lp-aud > .ui-card + .ui-card { padding: 18px 0 20px; border-left: 0; }
+  .lpc-root .lp-prim + .lp-prim, .lpc-root .lp-vs > .ui-card + .ui-card, .lpc-root .lp-aud > .ui-card + .ui-card { border-top: 1px solid var(--c-ink); }
+  .lpc-root .lp-step, .lpc-root .lp-step + .lp-step { padding: 0 0 28px; }
+  .lpc-root .lp-step::after { display: none; }
+  .lpc-root .lp-band.lp-os { padding: 24px 20px; }
+  .lpc-root .lp-band.lp-os > .lpc-num, .lpc-root .lp-band.lp-os > div:nth-child(2), .lpc-root .lp-band.lp-os .ui-row { grid-column: 1 / -1; }
+  .lpc-root .lp-band.lpc-black { padding: 28px 20px; }
+  .lpc-root .lp-proof { grid-template-columns: minmax(0, 1fr); }
+  .lpc-root .lp-cta .ui-btn { flex: 1 1 100%; }
+  .lpc-root .lp-cta .ui-btn + .ui-btn { border-left: 1px solid var(--c-ink); border-top: 0; }
+  .lpc-root .anvil-role-lp-uses > div { grid-template-columns: minmax(0, 1fr); }
+  .lpc-root .lp-a { grid-template-columns: 96px minmax(0, 1fr) 64px; }
+  body:has(.lpc-root) .ui-footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .lpc-root *, body:has(.lpc-root) .ui-btn { transition: none !important; } }
+
+/* Fig. 1 follows the theme tokens (CSS beats the SVG's own fill/stroke attributes) */
+.lpc-fig svg [fill="#111111"] { fill: var(--c-ink); } .lpc-fig svg [stroke="#111111"] { stroke: var(--c-ink); }
+.lpc-fig svg [fill="#FFFFFF"] { fill: var(--c-bg); } .lpc-fig svg [fill="#F4F4F4"] { fill: var(--c-surface-2); }
+.lpc-fig svg [fill="#E30613"] { fill: var(--c-brand); } .lpc-fig svg [stroke="#E30613"] { stroke: var(--c-brand); }
+.lpc-fig svg [fill="#6B7280"] { fill: var(--c-faint); } .lpc-fig svg [stroke="#6B7280"] { stroke: var(--c-faint); }
+.lpc-fig svg rect[fill="#E30613"] ~ text[fill="#FFFFFF"] { fill: var(--c-brand-ink); }
+      </style>
+
       <section class="lp-hero">
         <div class="ui-wrap">
-          <div>
-            <h1>Stop parsing LLM prose. <em>Ask for a decision.</em></h1>
-            <p class="lp-lead">Jev is an AI model that doesn't write text: it answers typed questions about your data with calibrated probabilities. Jev Buddy, the developer's field guide, shows you exactly how to use it, with copy-paste code, real business examples and a playground.</p>
-            <div class="lp-cta">
-              <a class="ui-btn primary lg" href="#learn/quickstart"><i class="ic ic-bolt"></i>First call in 5 minutes</a>
-              <a class="ui-btn lg" href="#playground"><i class="ic ic-play"></i>Open the playground</a>
-            </div>
-            <div class="lp-proof">
-              <span><i class="ic ic-check"></i>Free, no account needed</span>
-              <span><i class="ic ic-check"></i>Python · TypeScript · curl</span>
-              <span><i class="ic ic-check"></i>12 business use cases</span>
-              <a href="#auth/signup" anvil:name="join_link"><i class="ic ic-save"></i>Join free to save recipes</a>
-            </div>
+          <div class="lpc-meta">
+            <div><b>Field guide</b><span>Jev Buddy</span></div>
+            <div><b>Model</b><span>jev-1.13, TypeSafe AI</span></div>
+            <div><b>Endpoint</b><span>POST /api/alpha/decisions</span></div>
+            <div><b>Output tokens</b><span>0</span></div>
           </div>
-          <anvil-component type="Jev_Buddy.Components.Hero" name="hero"></anvil-component>
+          <div class="lpc-hero-grid">
+            <div class="lpc-hero-copy">
+              <div class="lpc-label red lpc-eyebrow">01 Decisions</div>
+              <h1>Stop parsing LLM prose. <em>Ask for a decision.</em></h1>
+              <p class="lp-lead">Jev is an AI model that doesn't write text: it answers typed questions about your data with calibrated probabilities. Jev Buddy, the developer's field guide, shows you exactly how to use it, with copy-paste code, real business examples and a playground.</p>
+              <div class="lp-cta">
+                <a class="ui-btn primary lg" href="#learn/quickstart"><i class="ic ic-bolt"></i>First call in 5 minutes</a>
+                <a class="ui-btn lg" href="#playground"><i class="ic ic-play"></i>Open the playground</a>
+              </div>
+              <div class="lp-proof">
+                <span><i class="ic ic-check"></i>Free, no account needed</span>
+                <span><i class="ic ic-check"></i>Python · TypeScript · curl</span>
+                <span><i class="ic ic-check"></i>12 business use cases</span>
+                <a href="#auth/signup" anvil:name="join_link"><i class="ic ic-save"></i>Join free to save recipes</a>
+              </div>
+            </div>
+            <figure class="lpc-fig">
+              <svg viewBox="0 0 600 560" role="img" aria-label="Diagram of one Jev request: the ticket text goes in, three typed questions come back as numbers, and a 0.6 threshold decides between acting and asking a person.">
+                <text class="t-lbl" x="0" y="14" fill="#E30613">Fig. 1</text>
+                <text class="t-lbl" x="70" y="14" fill="#111111">One request, three typed questions</text>
+                <rect x="0.5" y="32.5" width="599" height="96" fill="#F4F4F4" stroke="#111111"/>
+                <text class="t-lbl" x="18" y="58" fill="#111111">State</text>
+                <text class="t-body" x="18" y="88" fill="#111111">"Hi, I was charged twice for my order last week.</text>
+                <text class="t-body" x="18" y="112" fill="#111111">Can I get one of those payments back?"</text>
+                <path d="M300 129 V156 M94 156 H506 M94 156 V184 M300 156 V184 M506 156 V184" stroke="#111111" stroke-width="1.5" fill="none"/>
+                <g>
+                  <rect x="0.5" y="184.5" width="187" height="150" fill="#FFFFFF" stroke="#111111"/>
+                  <text class="t-lbl" x="14" y="208" fill="#E30613">choice</text>
+                  <text class="t-name" x="14" y="232" fill="#111111">team</text>
+                  <text class="t-big" x="14" y="280" fill="#111111">billing</text>
+                  <rect x="14" y="296" width="160" height="8" fill="#F4F4F4" stroke="#111111" stroke-width=".8"/>
+                  <rect x="14" y="296" width="155" height="8" fill="#E30613"/>
+                  <text class="t-val" x="14" y="324" fill="#111111">0.97</text>
+                </g>
+                <g>
+                  <rect x="206.5" y="184.5" width="187" height="150" fill="#FFFFFF" stroke="#111111"/>
+                  <text class="t-lbl" x="220" y="208" fill="#E30613">noul</text>
+                  <text class="t-name" x="220" y="232" fill="#111111">wants_refund</text>
+                  <text class="t-big" x="220" y="280" fill="#111111">true</text>
+                  <rect x="220" y="296" width="160" height="8" fill="#F4F4F4" stroke="#111111" stroke-width=".8"/>
+                  <rect x="220" y="296" width="157" height="8" fill="#111111"/>
+                  <text class="t-val" x="220" y="324" fill="#111111">0.98</text>
+                </g>
+                <g>
+                  <rect x="412.5" y="184.5" width="187" height="150" fill="#FFFFFF" stroke="#111111"/>
+                  <text class="t-lbl" x="426" y="208" fill="#E30613">score</text>
+                  <text class="t-name" x="426" y="232" fill="#111111">urgency</text>
+                  <text class="t-big" x="426" y="280" fill="#111111">0.96</text>
+                  <rect x="426" y="296" width="160" height="8" fill="#F4F4F4" stroke="#111111" stroke-width=".8"/>
+                  <rect x="426" y="296" width="77" height="8" fill="#111111"/>
+                  <text class="t-val" x="426" y="324" fill="#111111">of 2 levels</text>
+                </g>
+                <line x1="0" y1="384" x2="600" y2="384" stroke="#111111" stroke-width="1" stroke-dasharray="4 4"/>
+                <text class="t-lbl" x="600" y="374" text-anchor="end" fill="#111111">Threshold 0.6</text>
+                <path d="M94 335 V420" stroke="#E30613" stroke-width="4" fill="none"/>
+                <path d="M506 384 V420" stroke="#6B7280" stroke-width="1.5" fill="none"/>
+                <rect x="0" y="420" width="388" height="92" fill="#E30613"/>
+                <text class="t-lbl" x="18" y="446" fill="#FFFFFF">0.97 is above 0.6: act</text>
+                <text class="t-act" x="18" y="486" fill="#FFFFFF">Route to billing</text>
+                <rect x="412.5" y="420.5" width="187" height="91" fill="#FFFFFF" stroke="#111111"/>
+                <text class="t-lbl" x="426" y="446" fill="#6B7280">Below 0.6</text>
+                <text class="t-act" x="426" y="486" fill="#111111">Ask a person</text>
+                <text class="t-val" x="0" y="548" fill="#111111">if answers["team"]["confidence"] &lt; 0.6: escalate(ticket)</text>
+              </svg>
+              <figcaption><span>The support-inbox example from the guide</span><span>204 ms</span></figcaption>
+            </figure>
+          </div>
+          <div class="lpc-live">
+            <div class="lpc-live-lbl"><div class="lpc-label"><span class="lpc-label red">Fig. 2</span> Live terminal</div><p>Three example states typed in, three answers back. No text is generated.</p></div>
+            <div class="lpc-live-term"><anvil-component type="Jev_Buddy.Components.Hero" name="hero"></anvil-component></div>
+          </div>
         </div>
       </section>
 
       <section class="lp-section ytf" id="watch">
         <div class="ui-wrap">
-          <div class="ytf-in">
+          <div class="lp-head"><span class="lpc-num">02</span><div class="lpc-headtext"><div class="ytf-in">
             <div class="ytf-copy">
               <h2>See Jev Buddy in about a minute</h2>
               <p>A short video tour of what Jev Buddy does and how it works.</p>
               <a class="ytf-link" href="https://www.youtube.com/watch?v=pGgzeKsxuk0" target="_blank" rel="noopener"><svg viewBox="0 0 28 20" width="20" height="14" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#FF0033"/><path d="M11.2 5.8v8.4l7.3-4.2z" fill="#fff"/></svg>Watch on YouTube &#8599;</a>
             </div>
-            <div>
+          </div></div></div>
+          <div class="lpc-body"><div class="lpc-video">
               <div class="ytf-frame" anvil:dom-node="yt_frame">
                 <button type="button" class="ytf-cover" anvil:dom-node="yt_cover" aria-label="Play the Jev Buddy video (1:15)">
                   <img src="_/theme/yt-cover.jpg" alt="" loading="lazy" decoding="async" width="960" height="540">
@@ -38,29 +354,31 @@
                 </button>
               </div>
               <p class="ytf-note">The video loads from YouTube when you press play.</p>
-            </div>
-          </div>
+          </div></div>
         </div>
       </section>
 
       <section class="lp-section lp-stats-sec">
         <div class="ui-wrap">
-          <div class="lp-stats">
-            <div><b>$0.042</b><span>per million input tokens</span></div>
-            <div><b><em>$0</em></b><span>for output: there is none</span></div>
-            <div><b>~0.21 s</b><span>median latency</span></div>
-            <div><b>3</b><span>question types: choice, noul, score</span></div>
-          </div>
-          <p class="small faint lp-note">Prices and latency as reported for OpenRouter in October 2026. Check the provider before you budget.</p>
+          <div class="lp-head"><span class="lpc-num">03</span><div class="lpc-headtext"><h2>The numbers behind one decision</h2></div></div>
+          <div class="lpc-body"><div>
+            <div class="lp-stats">
+              <div><b>$0.042</b><span>per million input tokens</span></div>
+              <div><b><em>$0</em></b><span>for output: there is none</span></div>
+              <div><b>~0.21 s</b><span>median latency</span></div>
+              <div><b>3</b><span>question types: choice, noul, score</span></div>
+            </div>
+            <p class="small faint lp-note">Prices and latency as reported for OpenRouter in October 2026. Check the provider before you budget.</p>
+          </div></div>
         </div>
       </section>
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head">
+          <div class="lp-head"><span class="lpc-num">04</span><div class="lpc-headtext">
             <h2>Your LLM is writing essays to answer yes-or-no questions</h2>
             <p>Most "AI decisions" in production are classification in disguise: route this, flag that, rate the other. Generating text for them is slow, costly and fragile.</p>
-          </div>
+          </div></div>
           <div class="lp-vs">
             <div class="ui-card">
               <h3 class="bad"><i class="ic ic-x"></i>The LLM way</h3>
@@ -78,7 +396,7 @@
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>Three questions cover almost every decision</h2></div>
+          <div class="lp-head"><span class="lpc-num">05</span><div class="lpc-headtext"><h2>Three questions cover almost every decision</h2></div></div>
           <div class="lp-prims">
             <a class="ui-card lp-prim" href="#learn/choice"><span class="jb-type choice">choice</span><h3>Pick one</h3><p>Which team, which category, which intent. Probabilities for every option.</p>
               <anvil-component type="Jev_Buddy.Components.Rich" name="prim_probs"></anvil-component></a>
@@ -92,7 +410,7 @@
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>State in, typed answers out</h2></div>
+          <div class="lp-head"><span class="lpc-num">06</span><div class="lpc-headtext"><h2>State in, typed answers out</h2></div></div>
           <div class="lp-steps">
             <div class="ui-card lp-step"><h3>Send the state</h3><p class="muted">A ticket, an email, a contract clause, or a JSON record with just the fields that matter.</p></div>
             <div class="ui-card lp-step"><h3>Ask typed questions</h3><p class="muted">Name each question and describe what every answer looks like. Ask several at once: they run in parallel.</p></div>
@@ -103,15 +421,17 @@
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>Where teams use it</h2><p>Each one comes with the request, the answer, the routing code and the monthly cost.</p></div>
-          <anvil-component type="RepeatingPanel" name="uses_panel" prop:item_template="Jev_Buddy.Items.UseCard" prop:role='["lp-uses"]'></anvil-component>
-          <div class="lp-more"><a class="ui-btn" href="#examples">All 12 use cases <i class="ic ic-arrow"></i></a></div>
+          <div class="lp-head"><span class="lpc-num">07</span><div class="lpc-headtext"><h2>Where teams use it</h2><p>Each one comes with the request, the answer, the routing code and the monthly cost.</p></div></div>
+          <div class="lpc-body"><div>
+            <anvil-component type="RepeatingPanel" name="uses_panel" prop:item_template="Jev_Buddy.Items.UseCard" prop:role='["lp-uses"]'></anvil-component>
+            <div class="lp-more"><a class="ui-btn" href="#examples">All 12 use cases <i class="ic ic-arrow"></i></a></div>
+          </div></div>
         </div>
       </section>
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>Something for everyone on the team</h2></div>
+          <div class="lp-head"><span class="lpc-num">08</span><div class="lpc-headtext"><h2>What developers, product leads and founders get</h2></div></div>
           <div class="lp-aud">
             <div class="ui-card"><i class="ic ic-code"></i><h3>Developers</h3><ul><li>A 16-chapter guide, from first call to production</li><li>Code in Python, TypeScript and curl, plus TypeSafe's SDK</li><li>A playground that writes the code for you</li></ul></div>
             <div class="ui-card"><i class="ic ic-layers"></i><h3>Product and ops leads</h3><ul><li>Twelve worked business cases</li><li>Where to put humans in the loop</li><li>A threshold simulator to set automation levels</li></ul></div>
@@ -120,11 +440,12 @@
         </div>
       </section>
 
-      <section class="lp-section">
+      <section class="lp-section lpc-os-sec">
         <div class="ui-wrap">
           <div class="lp-band lp-os">
+            <span class="lpc-num">09</span>
             <div>
-              <h2>Rather keep your data at home? Go open source.</h2>
+              <h2>Keep your data at home with open-source models</h2>
               <p>Jev only runs on TypeSafe's servers. Laya, Kev, jevos and Ollaya answer the same choice, yes/no and score questions on your own machine, and several take the exact same request. We show you how to install and use each one.</p>
             </div>
             <div class="ui-row"><a class="ui-btn primary lg" href="#opensource"><i class="ic ic-unlock"></i>Open-source alternatives</a></div>
@@ -134,8 +455,8 @@
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head"><h2>Questions</h2></div>
-          <div class="lp-faq">
+          <div class="lp-head"><span class="lpc-num">10</span><div class="lpc-headtext"><h2>Straight answers about Jev and this guide</h2></div></div>
+          <div class="lpc-body"><div class="lp-faq">
             <details><summary>What exactly is Jev?</summary><p>A "System One" decision model from TypeSafe AI, launched in September 2026. You give it state and typed questions; it returns choices, yes/no probabilities and scores. It never generates text.</p></details>
             <details><summary>Is Jev Buddy made by TypeSafe?</summary><p>No. Jev Buddy is an independent guide. We link every source we used, and the official docs always win.</p></details>
             <details><summary>Do I need an account here?</summary><p>No. The guide, use cases, tools and playground simulator are free and open. An account lets you save and share recipes, and run real Jev calls in the playground when live runs are switched on.</p></details>
@@ -143,13 +464,13 @@
             <details><summary>Can I use it without sending data to TypeSafe?</summary><p>Not with Jev itself: it is closed and only runs on TypeSafe's servers. Open-source models such as Laya, Kev and jevos run on your own computer or server and answer the same kinds of questions. Our Open source page shows how to install and call each one, and the playground's Code tab has a Self-hosted version of every request.</p></details>
             <details><summary>Can Jev extract names, amounts or dates?</summary><p>Not directly: it doesn't write text. It answers questions with answer spaces you define (categories, yes/no, levels). Pair it with a parser or an LLM for free values; the guide shows how.</p></details>
             <details><summary>How accurate is it?</summary><p>Very good on simple, focused questions; less so on complex or ambiguous ones, which then get lower confidence. Measure it on a labelled sample of your own data before automating anything that matters.</p></details>
-          </div>
+          </div></div>
         </div>
       </section>
 
-      <section class="lp-section">
+      <section class="lp-section lpc-end">
         <div class="ui-wrap">
-          <div class="lp-band">
+          <div class="lp-band lpc-black">
             <div><h2>Ship your first decision today</h2><p>Five minutes from API key to a routed ticket.</p></div>
             <div class="ui-row">
               <a class="ui-btn primary lg" href="#learn/quickstart"><i class="ic ic-bolt"></i>Start the quickstart</a>
