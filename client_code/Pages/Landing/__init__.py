@@ -4,7 +4,9 @@ from ._anvil_designer import LandingTemplate
 from ... import jb, state
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
-YT_VIDEO = "pGgzeKsxuk0"
+YT_VIDEO = "M-j6faHo1BI"
+# The step-by-step how-to video (APP_MAKER/youtube/watch_both.py), the second frame in the Watch section.
+YT_HOWTO = "S69FoWFGiWg"
 
 FRAGILE = ('reply = llm("Classify this ticket. Answer ONLY with JSON like "\n            \'{"team": ..., "urgent": true/false}: \' + ticket)\n'
            'try:\n    data = json.loads(reply)        # sometimes it adds a sentence first\nexcept json.JSONDecodeError:\n'
@@ -34,10 +36,19 @@ class Landing(LandingTemplate):
         self.prim_probs.content = jb.probs({"billing": 0.91, "tech": 0.06, "sales": 0.03})
         self.uses_panel.items = jb.examples()[:6]
         self.dom_nodes["yt_cover"].addEventListener("click", self._play)
+        self.dom_nodes["yt_cover_howto"].addEventListener("click", self._play_howto)
 
     def _play(self, event):
         """Swap the video's cover for YouTube's player (privacy-enhanced); nothing loads from YouTube before this click."""
         self.dom_nodes["yt_frame"].innerHTML = (
             '<iframe src="https://www.youtube-nocookie.com/embed/' + YT_VIDEO + '?autoplay=1&rel=0&playsinline=1" '
             'title="Jev Buddy video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
+            'referrerpolicy="strict-origin-when-cross-origin"></iframe>')
+
+
+    def _play_howto(self, event):
+        """Swap the how-to video's cover for YouTube's player (privacy-enhanced); nothing loads from YouTube before this click."""
+        self.dom_nodes["yt_frame_howto"].innerHTML = (
+            '<iframe src="https://www.youtube-nocookie.com/embed/' + YT_HOWTO + '?autoplay=1&rel=0&playsinline=1" '
+            'title="Jev Buddy how-to video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen '
             'referrerpolicy="strict-origin-when-cross-origin"></iframe>')
