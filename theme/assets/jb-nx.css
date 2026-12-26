@@ -196,3 +196,11 @@
 @media (hover: hover) { .ui a.lr-idx-card:hover { border-top-color: var(--c-brand); transform: none; } .ui a.lr-idx-card:hover h3 { text-decoration: underline; text-decoration-color: var(--c-brand); } }
 /* seven menu items need the room at every width: search stays an icon (its label and title name the shortcut) */
 .jb-search-btn .jb-search-t, .jb-search-btn kbd { display: none; } .ui .jb-search-btn, .jb-search-btn { width: 44px; padding: 0; justify-content: center; }
+
+/* recipes: ruled entries too */
+.ui .ui-card.rc-card { background: none; border: 0; border-top: 2px solid var(--c-rule); border-radius: 0; box-shadow: none; padding: 14px 0 26px; }
+.ui .rc-card h3 { font-size: 1.2rem; letter-spacing: -.02em; }
+.ui .rc-card > .ui-row .ui-badge, .ui .rc-card > .ui-row .anvil-role-badge { background: none; border: 0; padding-left: 0; padding-right: 0; }
+.ui .rc-card .foot { border-top: 0; padding-top: 4px; }
+.ui .rc-card:focus-visible { outline: 3px solid var(--c-brand); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .ui .ui-card.rc-card:hover { transform: none; border-top-color: var(--c-brand); } }
