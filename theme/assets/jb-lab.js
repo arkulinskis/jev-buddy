@@ -72,7 +72,7 @@
     var ta = box.querySelector('textarea'), out = box.querySelector('code'), pre = box.querySelector('pre');
     function draw() {
       out.innerHTML = JB.hl(ta.value, 'js') + '\n';
-      ta.style.height = 'auto'; ta.style.height = pre.offsetHeight + 'px'; pre.scrollLeft = ta.scrollLeft;
+      pre.scrollLeft = ta.scrollLeft;
     }
     ta.value = code; ta.addEventListener('input', function () { draw(); if (onChange) onChange(ta.value); });
     ta.addEventListener('scroll', function () { pre.scrollLeft = ta.scrollLeft; });

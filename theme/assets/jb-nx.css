@@ -186,3 +186,13 @@
 @media (min-width: 1101px) { .ui-nav .nav-link .ic { display: none; } }
 /* admin snippets */
 .nx-sn { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 20px; align-items: center; border-top: 1px solid var(--c-line); padding: 10px 0; } .nx-sn > a { font-weight: 600; } .nx-sn > span { color: var(--c-muted); } @media (min-width: 820px) { .nx-sn { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; } }
+
+/* guide index: ruled entries instead of boxed tiles */
+.ui .lr-idx-head .ui-card, .ui .ui-card.lr-idx-card { background: none; border: 0; border-top: 2px solid var(--c-rule); border-radius: 0; box-shadow: none; padding: 14px 0 26px; }
+.ui .lr-idx-card .top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.ui .lr-idx-card .tile, .ui .lr-idx-card .top .anvil-role-badge { background: none; border: 0; padding: 0; width: auto; height: auto; min-width: 0; }
+.ui .lr-idx-card h3 { font-size: 1.25rem; letter-spacing: -.02em; text-wrap: balance; }
+.ui a.lr-idx-card:focus-visible { outline: 3px solid var(--c-brand); outline-offset: 4px; }
+@media (hover: hover) { .ui a.lr-idx-card:hover { border-top-color: var(--c-brand); transform: none; } .ui a.lr-idx-card:hover h3 { text-decoration: underline; text-decoration-color: var(--c-brand); } }
+/* seven menu items need the room at every width: search stays an icon (its label and title name the shortcut) */
+.jb-search-btn .jb-search-t, .jb-search-btn kbd { display: none; } .ui .jb-search-btn, .jb-search-btn { width: 44px; padding: 0; justify-content: center; }
