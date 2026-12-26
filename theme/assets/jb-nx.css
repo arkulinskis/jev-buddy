@@ -204,3 +204,4 @@
 .ui .rc-card .foot { border-top: 0; padding-top: 4px; }
 .ui .rc-card:focus-visible { outline: 3px solid var(--c-brand); outline-offset: 4px; }
 @media (hover: hover) and (pointer: fine) { .ui .ui-card.rc-card:hover { transform: none; border-top-color: var(--c-brand); } }
+@media (pointer: coarse) { .nx-kbd, .pg-kbd { display: none; } }
