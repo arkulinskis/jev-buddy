@@ -135,7 +135,12 @@ tools/                     check.py, assets.py, build_icons.py, make_icons.py, u
 - **Never set `self.html` on a Form** (or a property called `html`): templated Forms use it, and assigning it replaces
   the whole template (ShareDraft's badge HTML did that, 2026-11-20). Use another name.
 - Search content: new chapters, gotchas (`JB.GOTCHAS`), use cases and Open source sections are indexed automatically;
-  error codes are `JB.ERRORS` in jb-content.js (only fixes the guide itself states). Tools/pages: `PAGES` there.
+  errors, changes and common questions come from `JB.KB` in jb-kb.js. Tools/pages: `PAGES` in jb-content.js.
+- Facts live in theme/assets/jb-kb.js with their source and the day it was read. Open the source before changing one, change its
+  date, run `python tools/build_kb.py`. A new Jev version: `newest`, `VERSIONS`, `CHANGES`; older code flags itself.
+- Never call something "run" or "tested" that wasn't: "Run on" labels come only from Admin -> Snippets (server_code/Snippets.py).
+- A JavaScript promise returned to Python in the browser is awaited by Anvil: use the result, not `.then` (Pages/Run).
+- The gate's picture and numbers share `calib.sim` / `calib.blocks`; keep it that way (tools/testing/test_client_logic.py).
 - Check my data must never send or store the rows (privacy promise on the page): keep calib.py client-only, keep
   store 'thr' to slider values, keep `data-no-keep` on the CSV box.
 

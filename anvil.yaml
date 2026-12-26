@@ -426,14 +426,14 @@ native_deps:
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="ntbztc7" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=d94e6818ac">
     <link rel="stylesheet" href="_/theme/app.css?v=670252b0ef">
-    <link rel="stylesheet" href="_/theme/jb-nx.css?v=37a8eee2da">
+    <link rel="stylesheet" href="_/theme/jb-nx.css?v=e0a8b36c55">
     <script src="_/theme/app-kit.js?v=79f123c38b"></script>
     <script src="_/theme/jb.js?v=e8a43b1367"></script>
     <script src="_/theme/jb-kb.js?v=cde57b4604"></script>
     <script src="_/theme/jb-content.js?v=b27df53e01"></script>
-    <script src="_/theme/jb-lab.js?v=da924858cd"></script>
+    <script src="_/theme/jb-lab.js?v=d7770592db"></script>
     <script defer src="_/theme/jb-starters.js?v=eb1cb8ea3f"></script>
-    <script defer src="_/theme/jb-gate.js?v=a1529547cb"></script>
+    <script defer src="_/theme/jb-gate.js?v=bbd737ac4b"></script>
 package_name: Jev_Buddy
 runtime_options:
   client_version: '3'

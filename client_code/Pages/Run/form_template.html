@@ -11,16 +11,16 @@
       </div>
       <div class="nx-run">
         <div class="nx-run-code">
-          <div anvil:dom-node="editor"></div>
           <div class="ui-row nx-run-go">
             <anvil-component type="Button" name="run_button" prop:text="Run" prop:role='["btn", "btn-primary", "ic-play"]'></anvil-component>
             <anvil-component type="Button" name="stop_button" prop:text="Stop" prop:role='["btn", "ic-x"]'></anvil-component>
             <anvil-component type="Button" name="reset_button" prop:text="Undo my changes" prop:role='["btn", "btn-ghost", "ic-refresh"]'></anvil-component>
             <span class="muted small">Ctrl + Enter runs it</span>
           </div>
+          <div anvil:dom-node="editor"></div>
           <div anvil:name="try_part"><h2>Try this</h2><ul class="nx-try" anvil:dom-node="tryit"></ul></div>
         </div>
-        <div class="nx-run-out" aria-live="polite">
+        <div class="nx-run-out" anvil:dom-node="out_box" aria-live="polite">
           <anvil-component type="Jev_Buddy.Components.Rich" name="out"></anvil-component>
           <div anvil:name="idle" class="nx-idle">
             <h2>Press Run to see what comes back</h2>

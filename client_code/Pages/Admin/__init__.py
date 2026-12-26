@@ -38,7 +38,7 @@ class Admin(AdminTemplate):
         self.live_line.text = "Live playground runs are %s. %s" % (
             "on" if d["live"] else "off", "" if d["live"] else "Visitors see the simulator. Switch live runs on in the Jev API tab.")
         self.demo_line.text = "Demo data is %s (%d demo people). Manage it in the Demo data tab." % (
-            d["demo"]["state"], d["demo"]["counts"].get("users", 0))
+            {"never": "not loaded"}.get(d["demo"]["state"], d["demo"]["state"]), d["demo"]["counts"].get("users", 0))
 
     # ---- feedback
     def _feedback(self):

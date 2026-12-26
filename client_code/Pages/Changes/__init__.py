@@ -28,9 +28,6 @@ class Changes(ChangesTemplate):
         self.version_box.items = [("Choose your version", "")] + [(v["name"], v["id"]) for v in jb.kb("VERSIONS")]
         self.version_box.selected_value = jb.store_get("version", "") or ""
         state.set_control_attr(self.version_box, "aria-label", "The Jev version you run")
-        base = "" if "yourupskill.com" in str(window.location.hostname) else "/_/api"
-        self.dom_nodes["rss"].setAttribute("href", base + "/changes.xml")
-        self.dom_nodes["jsonf"].setAttribute("href", base + "/changes.json")
         self._draw()
 
     def _draw(self):

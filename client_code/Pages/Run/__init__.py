@@ -25,7 +25,6 @@ class Run(RunTemplate):
         state.set_control_attr(self.fail, "aria-label", "The server answers")
         self.stop_button.visible = False
         self._keys = anvil.js.report_exceptions(self._keydown)
-        self._made = anvil.js.report_exceptions(self._done)
         self.recorded = None
         self.ex: dict = {}
         if self.id == "draft":
@@ -75,13 +74,16 @@ class Run(RunTemplate):
         self.stop_button.visible = True
         self.idle.visible = False
         self.out.content = '<p class="nx-running">Running…</p>'
-        window.JB.lab.run(self.ed.get(), jb.to_js({"example": self.ex, "recorded": self.recorded, "fail": self.fail.selected_value or ""})
-                          ).then(self._made)
+        # Anvil waits for the promise here; other clicks (Stop) keep working meanwhile
+        self._done(window.JB.lab.run(self.ed.get(), jb.to_js({"example": self.ex, "recorded": self.recorded, "fail": self.fail.selected_value or ""})))
 
     def _done(self, result):
         self.run_button.enabled = True
         self.stop_button.visible = False
         self.out.content = str(window.JB.lab.report(result))
+        box = self.dom_nodes["out_box"]
+        if box.getBoundingClientRect().top > window.innerHeight * 0.75:  # phones: the result is below the code
+            box.scrollIntoView(jb.to_js({"block": "start"}))
 
     @handle("stop_button", "click")
     def stop_button_click(self, **event_args):

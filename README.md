@@ -12,8 +12,22 @@ It is an independent guide, not affiliated with TypeSafe or OpenRouter. Built on
 ## What it does
 
 **For everyone (no account needed):**
-- **Landing** (`#landing`): animated "decision terminal" hero, key numbers ($0.042/M input tokens, $0 output, ~0.21 s),
+- **Landing** (`#landing`): the decision gate in 3D (the threshold simulator's own sample and numbers), the "decision terminal", key numbers ($0.042/M input tokens, $0 output, ~0.21 s),
   LLM vs Jev comparison, the three primitives, use cases, audiences, FAQ.
+- **Build** (`#build`): the index of the pages below.
+  - **Should I use Jev?** (`#fit`, `#fit/<answers>`): five questions; yes, no, or "a simple rule is enough" (client_code/fit.py).
+  - **Try the code** (`#run/<id>`, `#run/draft` = the playground's request): JavaScript you edit and run in the page. It runs in a
+    sandboxed frame + worker without network (theme/assets/jb-lab.js). Replies are recorded, simulated, or our own check of the
+    request, and always say which.
+  - **Error lookup** (`#errors`, `#errors/<id>`): paste a message, get cause and fix (client_code/errmatch.py). Stays in the browser.
+  - **Starter projects** (`#starters/<id>`): Python, JavaScript, FastAPI, Express, LangGraph as files and .zip; n8n as steps.
+    Sources in tools/starters/, tested against a local stand-in server (tools/testing/test_starters.py).
+  - **Migration notes** (`#migrate/chat|rules|version|own`), with a prompt or JSON schema to questions converter (client_code/convert.py).
+  - **Production checklist** (`#checklist`), ticks kept in the browser.
+  - **What changed** (`#changes`), feeds at `/changes.xml` and `/changes.json`; `#changes/checks` lists when everything was checked.
+  - **Common questions** (`#answers/<slug>`), and the same as plain pages for search engines: `/answers/<slug>`, `/answers-sitemap.xml`.
+- **Dates under code:** "Checked against the docs on ..." comes from jb-kb.js. "Run on (version), (date)" appears only after an
+  admin really ran the example. Old ones flag themselves (60 days, or a newer Jev).
 - **Guide** (`#learn`, `#learn/<chapter>`): 16 chapters in 4 groups (Start here, The three primitives, Build, Reference):
   what Jev is, quickstart, request anatomy + `ask()` helper, choice, noul, score, support inbox, extracting information,
   confidence and thresholds, production, providers and SDKs, self-hosting with open-source alternatives, writing good
@@ -38,7 +52,7 @@ It is an independent guide, not affiliated with TypeSafe or OpenRouter. Built on
   switch" (same `POST /v1/systemone` request, new base URL), building your own from any open LLM, a safety checklist
   for putting a server online (keys, 127.0.0.1, HTTPS via Caddy or a tunnel), a script to compare models on your own
   labelled data, and sources (checked 5 Nov 2026). Every generated code sample also has a **Self-hosted** tab.
-- **Tools** (`#tools/cost`, `#tools/confidence`, `#tools/thresholds`): cost calculator vs an editable LLM baseline
+- **Tools** (`#tools/cost`, `#tools/budget` (a daily cap with its code), `#tools/confidence`, `#tools/thresholds`): cost calculator vs an editable LLM baseline
   (prefilled from a use case via `#tools/cost/<volume>/<tokens>/<questions>`), confidence calculator with TypeSafe's
   formulas, threshold simulator on synthetic data or **My data** (`#tools/thresholds/mine`): paste or pick a CSV of
   labelled answers (`confidence,correct` or `predicted,actual,confidence`), get a reliability chart, accuracy, ECE,
@@ -61,6 +75,7 @@ It is an independent guide, not affiliated with TypeSafe or OpenRouter. Built on
   private addresses are refused because Anvil can't reach them). Keys are stored server-side, never sent to browsers,
   and the OpenRouter key is never sent to your server. Daily cap, per-person hourly limit, live on/off, test call,
   usage (runs, errors, cost, latency). Off by default.
+- **Snippets:** really run the guide's examples on the saved key or server, which earns their "Run on" label; look for a newer Jev.
 - **Recipes:** hide or show shared recipes (private ones are never listed).
 - **Demo data:** demo people and recipes; remove or reload.
 
@@ -99,6 +114,7 @@ Native Anvil Forms (branch `forms`, Nov 2026): the folder is the Anvil app; push
 ```
 python tools/check.py                              # Anvil's validator, JS syntax, asset hashes, server tests -> ALL CHECKS PASSED
 python -I tools/ui_test.py                         # the smoke test in the local Anvil App Server (Docker) -> ALL UI TESTS PASSED
+python tools/build_kb.py                           # after changing jb-kb.js, a use case or tools/starters (server copy, zips)
 python tools/assets.py                             # after changing anything in theme/assets (cache-busting hashes, icons.css)
 ```
 
@@ -108,9 +124,10 @@ python tools/assets.py                             # after changing anything in 
 client_code/    startup.py, router.py (addresses), state.py, auth.py, jb.py (the engine's door + playground rules), legal.py
                 Layouts/Shell, Pages/ (Landing, Learn, Examples, Playground, Recipes, Opensource, Tools, Auth, Profile, Admin),
                 Items/ (RepeatingPanel rows), Components/ (Rich = engine HTML, Hero = the decision terminal), Dialogs/SaveRecipe
-server_code/    common.py, Accounts.py, Feedback.py, Admin.py, DemoData.py, Jev.py, Recipes.py, legal_server.py, seo_routes.py
+server_code/    common.py, Accounts.py, Feedback.py, Admin.py, DemoData.py, Jev.py, Snippets.py, AnswerPages.py, kb_data.py (generated), Recipes.py, legal_server.py, seo_routes.py
 theme/assets/   app.css (tokens + pages + role layer), icons.css (generated), app-kit.js, jb.js (the engine: code blocks, answer
-                cards, simulator, code generator, use cases), jb-content.js (the 16 chapters, the open-source sections, the hero
+                cards, simulator, code generator, use cases), jb-kb.js (dated facts: errors, changes,
+                answers, checklist, sources), jb-lab.js (code lab + date labels), jb-gate.js (3D gate), jb-nx.css, jb-content.js (the 16 chapters, the open-source sections, the hero
                 animation), legal-kit.js, icons and pictures
 tools/          check.py, assets.py, build_icons.py, make_icons.py, ui_test.py + ui/smoke.js, live/drive.mjs, testing/
 ```

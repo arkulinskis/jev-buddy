@@ -13,7 +13,11 @@
   JB.day = function (iso) { var p = String(iso || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + MONTHS[p[1] - 1] + ' ' + p[0] : ''; };
   JB.today = function () { return new Date().toISOString().slice(0, 10); };
   function daysOld(iso) { return Math.floor((Date.now() - new Date(iso + 'T12:00:00Z').getTime()) / 864e5); }
-  function ver(text) { var m = /jev-(\d+)\.(\d+)/.exec(String(text || '')); return m ? [+m[1], +m[2]] : null; }
+  function ver(text) {   // the newest Jev version named in the text (a file may name older ones too, to compare them)
+    var best = null, re = /jev-(\d+)\.(\d+)/g, m;
+    while ((m = re.exec(String(text || '')))) if (!best || older(best, [+m[1], +m[2]])) best = [+m[1], +m[2]];
+    return best;
+  }
   function older(a, b) { return !!a && !!b && (a[0] < b[0] || (a[0] === b[0] && a[1] < b[1])); }
 
   /* ------------------------------------------------------------------ labels */
@@ -36,8 +40,8 @@
   JB.stampHtml = function (st, blocks) {
     if (!st || !st.at) return '';
     var code = blocks.map(function (b) { return b.code; }).join('\n');
-    var sends = /decisions|systemone|system_one|systemOne|\bask\(/.test(code), v = /jev-\d+\.\d+/.exec(code);
-    return '<div class="nx-stamp" data-nx-stamp="' + esc([st.at, v ? v[0] : '', st.run || '', sends ? 1 : ''].join('|')) + '">' + inner(st.at, v ? v[0] : '', st.run, sends) +
+    var sends = /decisions|systemone|system_one|systemOne|\bask\(/.test(code), v = ver(code);
+    return '<div class="nx-stamp" data-nx-stamp="' + esc([st.at, v ? 'jev-' + v.join('.') : '', st.run || '', sends ? 1 : ''].join('|')) + '">' + inner(st.at, v ? 'jev-' + v.join('.') : '', st.run, sends) +
       '<a href="#changes/checks" data-go="changes/checks">All dates</a></div>';
   };
   JB.setStatus = function (json) {   // from the server (Snippets.snippet_status), after the page is up
@@ -52,7 +56,7 @@
     var rows = (JB.CHAPTERS || []).map(function (c) {
       var k = KB.CHAPTERS[c.id] || {}, code = '';
       try { code = c.body(); } catch (e) { code = ''; }
-      return { title: c.title, go: 'learn/' + c.id, info: JB.stampInfo(k.at, code.replace(/<[^>]+>/g, '').replace(/1\.1[34](?=[^\n]{0,40}still)/g, ''), k.run), src: k.src };
+      return { title: c.title, go: 'learn/' + c.id, info: JB.stampInfo(k.at, code.replace(/<[^>]+>/g, ''), k.run), src: k.src };
     });
     rows.push({ title: 'Code made by the playground, use cases and recipes', go: 'playground', info: JB.stampInfo(KB.CHECKS.request.at, JB.MODEL), src: KB.CHECKS.request.src });
     rows.push({ title: 'Starter projects and the daily cap', go: 'starters', info: JB.stampInfo(KB.CHECKS.starter.at, JB.MODEL), src: KB.CHECKS.starter.src });

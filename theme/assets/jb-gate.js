@@ -78,7 +78,7 @@
       blocks.forEach(function (b, k) { y[k] = moving ? 6 + (k % 7) * .3 : 0; wait[k] = moving ? k * 2.4 / blocks.length : 0; });
       function paint() {
         var ink = ctx.color('--c-ink', '#111111'), bg = ctx.color('--c-bg', '#ffffff');
-        col.auto = new T.Color(ink); col.wrong = new T.Color(ctx.color('--c-brand', '#E30613'));
+        col.auto = new T.Color(ink).lerp(new T.Color(bg), .14); col.wrong = new T.Color(ctx.color('--c-brand', '#E30613'));
         col.confirm = new T.Color(ink).lerp(new T.Color(bg), .52); col.human = new T.Color(ink).lerp(new T.Color(bg), .8);
         gAct.userData.m.color.set(ink); gConf.userData.m.color.set(ink); tm.color.set(ink);
         blocks.forEach(function (b, k) { mesh.setColorAt(k, C.copy(col[kind(b, act, confirm)])); });
@@ -107,7 +107,7 @@
         retint: paint,
         resize: function (w, h) {   // the whole track always fits
           var cam = ctx.camera, need = (W / 2 + .5) / Math.tan(cam.fov * Math.PI / 360) / (w / h), dist = Math.max(6.6, need * 1.03);
-          cam.position.set(-dist * .1, 1.5 + dist * .33, dist * .95); cam.lookAt(0, L.high * uh * .42, 0); cam.updateMatrixWorld(); names();
+          cam.position.set(-dist * .1, 1.5 + dist * .33, dist * .95); cam.lookAt(0, gateH * .56, 0); cam.updateMatrixWorld(); names();
         },
         frame: function (t, dt) {
           var goal = [xOf(act), xOf(confirm)], k, slide = false;
