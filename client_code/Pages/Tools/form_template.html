@@ -5,6 +5,7 @@
         <p class="muted">Work out what Jev costs at your volume, how confidence is computed, and where to put your thresholds.</p></div></div>
       <nav class="ui-tabs" aria-label="Tools">
         <a href="#tools/cost" anvil:name="tab_cost"><i class="ic ic-calc"></i>Cost calculator</a>
+        <a href="#tools/budget" anvil:name="tab_budget"><i class="ic ic-wallet"></i>Budget planner</a>
         <a href="#tools/confidence" anvil:name="tab_confidence"><i class="ic ic-target"></i>Confidence calculator</a>
         <a href="#tools/thresholds" anvil:name="tab_thresholds"><i class="ic ic-gauge"></i>Threshold simulator</a>
       </nav>
@@ -23,7 +24,7 @@
             <label class="ui-field"><span>Extra prompt tokens (format rules)</span><anvil-component type="TextBox" name="c_overhead" prop:type="number"></anvil-component></label>
             <label class="ui-field"><span>Retries for bad JSON, %</span><anvil-component type="TextBox" name="c_retry" prop:type="number"></anvil-component></label>
           </fieldset>
-          <p class="ui-hint tl-flat">Jev: $0.042 per million input tokens, output free (OpenRouter, Oct 2026). The LLM defaults roughly match a small model's list price; change them to yours.</p>
+          <p class="ui-hint tl-flat">Jev: $0.042 per million input tokens, output free (checked 26 December 2026; Jev 1.16 is half that until 31 December 2026 UTC). The LLM defaults roughly match a small model's list price; change them to yours.</p>
         </div>
         <div>
           <div class="tl-kpis">
@@ -41,6 +42,42 @@
             <anvil-component type="Label" name="cost_note" prop:role='["fine-print"]'></anvil-component>
           </div>
         </div>
+      </div>
+
+      <div anvil:name="budget_part" class="nx">
+        <div class="nx-bud">
+          <div class="nx-bud-form">
+            <h2>Your day</h2>
+            <label class="ui-field"><span>Decisions on a normal day</span><anvil-component type="TextBox" name="b_day" prop:type="number"></anvil-component></label>
+            <label class="ui-field"><span>Input tokens per call</span><anvil-component type="TextBox" name="b_tokens" prop:type="number"></anvil-component></label>
+            <label class="ui-field"><span>Daily cap, $</span><anvil-component type="TextBox" name="b_cap" prop:type="number"></anvil-component></label>
+            <label class="ui-field"><span>Requests at the same time</span><anvil-component type="TextBox" name="b_once" prop:type="number"></anvil-component></label>
+            <label class="ui-field"><span>A loop that goes wrong, requests per second</span><anvil-component type="TextBox" name="b_loop" prop:type="number"></anvil-component></label>
+            <p class="ui-hint">At $0.042 per million input tokens (checked 26 December 2026; Jev 1.16 costs half until 31 December 2026).</p>
+          </div>
+          <div aria-live="polite">
+            <p class="nx-bud-say" anvil:dom-node="b_say"></p>
+            <div class="nx-meter" anvil:dom-node="b_meter" role="img"><i anvil:dom-node="b_fill"></i><s style="left:50%"></s><s style="left:80%"></s></div>
+            <p class="muted small" anvil:dom-node="b_meter_t"></p>
+            <anvil-component type="Button" name="b_suggest" prop:role='["btn", "btn-sm"]'></anvil-component>
+            <anvil-component type="Jev_Buddy.Components.Rich" name="b_table"></anvil-component>
+          </div>
+        </div>
+        <section class="nx-sec"><h2>The code that keeps to it</h2>
+          <p class="nx-lead2">Before each request it sets the worst-case cost aside in a small database, all in one step. That way a hundred workers can't each think there is money left. When the reply comes, the real cost replaces the guess.</p>
+          <anvil-component type="Jev_Buddy.Components.Rich" name="b_code"></anvil-component>
+          <p>We ran it with 480 parallel requests from three processes against a local stand-in server. It never passed the cap. Take the whole project: <a href="#starters/python">Python</a> or <a href="#starters/javascript">JavaScript</a>.</p></section>
+        <section class="nx-sec nx-two">
+          <div><h2>What it can't stop</h2><ul>
+            <li>Someone who has your key and uses it in other code.</li>
+            <li>Workers on other computers. They need one shared database: the file only works on one machine.</li>
+            <li>A price that goes up. Change <code>JEV_PRICE_PER_M</code> when it does.</li></ul></div>
+          <div><h2>So also set a limit on the key</h2><ol>
+            <li>At OpenRouter, make a key only for this app.</li>
+            <li>Give it a spending limit that resets daily, a little above your own cap.</li>
+            <li>Expect to go slightly over: the limit is checked when a request starts and charged when it ends.</li></ol>
+            <p class="nx-src" anvil:dom-node="b_src"></p></div>
+        </section>
       </div>
 
       <div anvil:name="conf_part" class="tl-grid">
@@ -108,8 +145,7 @@
           </div>
           <div class="ui-card">
             <h3>Where decisions go</h3>
-            <anvil-component type="Jev_Buddy.Components.Rich" name="thr_chart"></anvil-component>
-            <div class="tl-legend"><span><i class="lg-right"></i>right</span><span><i class="lg-wrong"></i>wrong</span><span>x axis: confidence</span></div>
+            <anvil-component type="Jev_Buddy.Components.Gate" name="gate" prop:controls="false"></anvil-component>
             <anvil-component type="Jev_Buddy.Components.Rich" name="thr_table"></anvil-component>
             <p class="tl-flat"><anvil-component type="Label" name="thr_total" prop:role='["strong"]'></anvil-component> <anvil-component type="Label" name="thr_how" prop:role='["fine-print", "tl-inline"]'></anvil-component></p>
           </div>

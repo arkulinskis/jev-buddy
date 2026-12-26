@@ -18,8 +18,8 @@ from anvil.tables import app_tables
 
 from . import common as C
 
-ENDPOINT = "https://openrouter.ai/api/alpha/decisions"
-DEFAULT_MODEL = "typesafe/jev-1.13"
+ENDPOINT = "https://openrouter.ai/api/v1/decisions"
+DEFAULT_MODEL = "typesafe/jev-1.16"
 TYPES = ("noul", "choice", "score")
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
 LABEL_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_ \-]{0,39}$")
@@ -194,8 +194,11 @@ SELF_ERRORS = {
 }
 ROUTER_ERRORS = {
     400: "Jev rejected the request (400). Check the question shapes.", 401: "The OpenRouter key was refused (401).",
-    402: "The OpenRouter account is out of credits (402).", 413: "The request is too large (413).",
-    429: "Rate limited by OpenRouter (429). Try again in a minute.", 524: "Jev timed out (524). Try again.",
+    402: "OpenRouter needs credits, or the key's limit is used up (402).", 403: "The key isn't allowed to do this, or a budget is used up (403).",
+    404: "OpenRouter doesn't know that model or address (404).", 413: "The request is too large (413).",
+    429: "Rate limited by OpenRouter (429). Try again in a minute.", 502: "The model's host had a problem (502). Try again.",
+    503: "No host is available for this model right now (503). Try again.", 524: "Jev timed out (524). Try again.",
+    529: "Jev is overloaded (529). Try again in a minute.",
 }
 
 
@@ -286,7 +289,7 @@ def admin_save_jev_settings(data):
         s["key"] = key
     model = C.text(data.get("model") or s["model"], 80)
     if not MODEL_RE.match(model):
-        return C.fail("The model id looks wrong (for example typesafe/jev-1.13).")
+        return C.fail("The model id looks wrong (for example typesafe/jev-1.16).")
     s["model"] = model
     if "base_url" in data:
         raw = C.text(data.get("base_url"), 300)

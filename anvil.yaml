@@ -366,6 +366,8 @@ metadata:
 name: Jev Buddy
 native_deps:
   head_html: |
+    <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
+    <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
     <script src="_/theme/legal-kit.js?v=1353501ed1"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/jevbuddy.json and run seo.py, not here) -->
     <link rel="canonical" href="https://jevbuddy.yourupskill.com/">
@@ -424,9 +426,14 @@ native_deps:
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="ntbztc7" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=d94e6818ac">
     <link rel="stylesheet" href="_/theme/app.css?v=670252b0ef">
+    <link rel="stylesheet" href="_/theme/jb-nx.css?v=37a8eee2da">
     <script src="_/theme/app-kit.js?v=79f123c38b"></script>
-    <script src="_/theme/jb.js?v=8921134e4b"></script>
-    <script src="_/theme/jb-content.js?v=9a354be2ba"></script>
+    <script src="_/theme/jb.js?v=e8a43b1367"></script>
+    <script src="_/theme/jb-kb.js?v=cde57b4604"></script>
+    <script src="_/theme/jb-content.js?v=b27df53e01"></script>
+    <script src="_/theme/jb-lab.js?v=da924858cd"></script>
+    <script defer src="_/theme/jb-starters.js?v=eb1cb8ea3f"></script>
+    <script defer src="_/theme/jb-gate.js?v=a1529547cb"></script>
 package_name: Jev_Buddy
 runtime_options:
   client_version: '3'

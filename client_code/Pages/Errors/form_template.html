@@ -1,0 +1,23 @@
+<anvil-form layout="Jev_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap nx">
+      <a class="nx-crumb" href="#build">Build</a>
+      <header class="nx-head"><h1>What does this error mean?</h1>
+        <p>Paste the whole message, or just the number. It stays in this browser: nothing is sent.</p></header>
+      <div class="nx-look">
+        <anvil-component type="TextArea" name="box" prop:placeholder="429 Client Error: Too Many Requests for url: https://openrouter.ai/api/v1/decisions" prop:role='["nx-paste"]'></anvil-component>
+        <div class="nx-tries"><span class="muted">For example:</span>
+          <anvil-component type="RepeatingPanel" name="samples" prop:item_template="Jev_Buddy.Items.PickButton" prop:role='["nx-picks", "nx-picks-sm"]'></anvil-component></div>
+      </div>
+      <div aria-live="polite">
+        <p class="nx-none" anvil:dom-node="none"></p>
+        <anvil-component type="RepeatingPanel" name="hits" prop:item_template="Jev_Buddy.Items.ErrorHit"></anvil-component>
+      </div>
+      <section class="nx-sec">
+        <h2>All known errors</h2>
+        <p class="muted">Want to see your code meet one? <a href="#run/when-it-fails">Run the example that fails on purpose</a>.</p>
+        <anvil-component type="RepeatingPanel" name="all" prop:item_template="Jev_Buddy.Items.IndexRow" prop:role='["nx-cols"]'></anvil-component>
+      </section>
+    </div>
+  </anvil-block>
+</anvil-form>

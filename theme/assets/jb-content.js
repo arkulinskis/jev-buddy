@@ -3,7 +3,7 @@
    - the Open source page's facts and sections (was web/pages/opensource.html): JB.OS;
    - the landing page's "decision terminal" animation (was web/pages/landing.html): JB.hero(el) -> stop function.
    The pages around them are Python Forms (Pages/Learn, Pages/Opensource, Pages/Landing); the hardware picker, cards,
-   chapter lists and navigation are Forms too. Facts: checked 31 Oct 2026 (guide) and 5 Nov 2026 (open source). */
+   chapter lists and navigation are Forms too. Facts: checked 26 Dec 2026 (guide; per chapter in jb-kb.js KB.CHAPTERS) and 5 Nov 2026 (open source). */
 (function () {
   'use strict';
   var esc = UI.esc;
@@ -18,12 +18,12 @@
   function json(o) { return code({ lang: 'json', label: 'response.json', code: typeof o === 'string' ? o : JSON.stringify(o, null, 2) }); }
   function link(go, text) { return '<a href="#' + go + '" data-go="' + go + '">' + text + '</a>'; }
 
-  var ASK_PY = 'import os\nimport requests\n\nURL = "https://openrouter.ai/api/alpha/decisions"\nHEADERS = {"Authorization": f"Bearer {os.environ[\'OPENROUTER_API_KEY\']}"}\n\n\ndef ask(state, questions, model="typesafe/jev-1.13"):\n    """Send state + questions to Jev. Returns (answers, cost_in_usd)."""\n    r = requests.post(URL, headers=HEADERS, timeout=15,\n                      json={"model": model, "state": state, "questions": questions})\n    r.raise_for_status()\n    data = r.json()\n    return data["answers"], data["usage"].get("cost", 0)';
-  var ASK_TS = 'type Answers = Record<string, any>;\n\nexport async function ask(state: unknown, questions: Record<string, unknown>, model = "typesafe/jev-1.13") {\n  const res = await fetch("https://openrouter.ai/api/alpha/decisions", {\n    method: "POST",\n    headers: {\n      Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,\n      "Content-Type": "application/json",\n    },\n    body: JSON.stringify({ model, state, questions }),\n  });\n  if (!res.ok) throw new Error(`Jev ${res.status}: ${await res.text()}`);\n  const data = await res.json();\n  return { answers: data.answers as Answers, cost: data.usage?.cost ?? 0 };\n}';
+  var ASK_PY = 'import os\nimport requests\n\nURL = "https://openrouter.ai/api/v1/decisions"\nHEADERS = {"Authorization": f"Bearer {os.environ[\'OPENROUTER_API_KEY\']}"}\n\n\ndef ask(state, questions, model="typesafe/jev-1.16"):\n    """Send state + questions to Jev. Returns (answers, cost_in_usd)."""\n    r = requests.post(URL, headers=HEADERS, timeout=15,\n                      json={"model": model, "state": state, "questions": questions})\n    r.raise_for_status()\n    data = r.json()\n    return data["answers"], data["usage"].get("cost", 0)';
+  var ASK_TS = 'type Answers = Record<string, any>;\n\nexport async function ask(state: unknown, questions: Record<string, unknown>, model = "typesafe/jev-1.16") {\n  const res = await fetch("https://openrouter.ai/api/v1/decisions", {\n    method: "POST",\n    headers: {\n      Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,\n      "Content-Type": "application/json",\n    },\n    body: JSON.stringify({ model, state, questions }),\n  });\n  if (!res.ok) throw new Error(`Jev ${res.status}: ${await res.text()}`);\n  const data = await res.json();\n  return { answers: data.answers as Answers, cost: data.usage?.cost ?? 0 };\n}';
 
   /* The Gotchas chapter's table; the search palette (JB.search) finds them too. */
   JB.GOTCHAS = [
-    ['400 from chat/completions', 'Jev is a decisions model. Use <code>/api/alpha/decisions</code> on OpenRouter, not the chat endpoint. Model lists filtered to chat models won\'t show it; filter by decisions output.'],
+    ['400 from chat/completions', 'Jev is a decisions model. Use <code>/api/v1/decisions</code> on OpenRouter, not the chat endpoint. Model lists filtered to chat models won\'t show it; filter by decisions output.'],
     ['"null" vs <code>noul</code>', 'The yes/no type is spelled <code>noul</code>.'],
     ['Score isn\'t 0 to 1', 'It runs from 0 to levels − 1 (0 to 2 with three levels).'],
     ['Score probabilities are keyed by index', '<code>"0"</code>, <code>"1"</code>, … Map back with <code>legend</code>.'],
@@ -55,7 +55,7 @@
             ['What comes back', 'Text that should be JSON', 'Typed answers with probabilities'],
             ['Failure mode', 'Invalid JSON, made-up labels, retries', 'Always one of your options'],
             ['How sure is it?', 'You ask it to say (unreliable)', 'A probability distribution, trained to be calibrated'],
-            ['Price (Oct 2026)', 'Input + output tokens', '$0.042 per million input tokens on OpenRouter; output is free'],
+            ['Price (Dec 2026)', 'Input + output tokens', '$0.042 per million input tokens; output is free. Jev 1.16 costs $0.021 until 31 December 2026 (UTC)'],
             ['Speed', 'Often a second or more', 'About 0.21 s median, 0.34 s p95 (OpenRouter, Oct 2026)'],
             ['Explains itself', 'Yes', 'No: it only decides'],
             ['Best at', 'Writing, reasoning, tools, planning', 'Fast judgements at high volume']]) +
@@ -66,7 +66,7 @@
           '<li><b>Structured facts from text:</b> does the contract auto-renew, which currency, is a deadline given (see ' + link('learn/extraction', 'Extracting information') + ').</li>' +
           '<li><b>Filters in front of an LLM:</b> drop irrelevant search results before the expensive model reads them.</li></ul>' +
           '<h3>When not to</h3><ul><li>You need text out: replies, summaries, code. Use an LLM.</li><li>You need multi-step reasoning, planning or tool use. Jev works <i>alongside</i> those models.</li>' +
-          '<li>You need to read images, audio or video. TypeSafe lists Jev as text-only for now.</li><li>A rule in code would do. Deterministic checks are cheaper and exact.</li></ul>' +
+          '<li>You need to read audio or video. Jev takes text, and PNG or JPEG images.</li><li>A rule in code would do. Deterministic checks are cheaper and exact.</li></ul>' +
           co('Jev is very good at simple, focused judgements. Very complex or ambiguous questions get lower confidence, which is exactly the signal to hand them to a person or a reasoning model.', '', 'bulb');
       } },
 
@@ -78,16 +78,16 @@
           code({ lang: 'bash', label: 'terminal', code: 'export OPENROUTER_API_KEY="sk-or-v1-..."\n\n# Python: the only dependency is requests\npip install requests        # or: uv add requests' }) +
           co('You can also call Jev straight from TypeSafe (<code>api.typesafe.ai</code>, with a TypeSafe key and their SDK). The request body is the same idea; see ' + link('learn/providers', 'Providers and SDKs') + '.') +
           '<h2 id="code">2. Send the request</h2>' +
-          tabs3('# first_call.py\nimport json\nimport os\nimport requests\n\nmessage = "Hi, I was charged twice for my order last week. Can I get one of those payments back?"\n\nresp = requests.post(\n    "https://openrouter.ai/api/alpha/decisions",\n    headers={"Authorization": f"Bearer {os.environ[\'OPENROUTER_API_KEY\']}"},\n    json={\n        "model": "typesafe/jev-1.13",\n        "state": message,\n        "questions": {\n            "is_refund": {\n                "type": "noul",\n                "instructions": "Is the customer asking for a refund?",\n                "criteria": {\n                    "true": "They want money back.",\n                    "false": "They want something else.",\n                },\n            },\n        },\n    },\n    timeout=15,\n)\nresp.raise_for_status()\ndata = resp.json()\nprint(json.dumps(data, indent=2))\n\np = data["answers"]["is_refund"]["noul"]\nprint(f"Chance this is a refund request: {p:.0%}")',
-            '// first-call.ts (Node 18+ has fetch built in)\nconst message = "Hi, I was charged twice for my order last week. Can I get one of those payments back?";\n\nconst res = await fetch("https://openrouter.ai/api/alpha/decisions", {\n  method: "POST",\n  headers: {\n    Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,\n    "Content-Type": "application/json",\n  },\n  body: JSON.stringify({\n    model: "typesafe/jev-1.13",\n    state: message,\n    questions: {\n      is_refund: {\n        type: "noul",\n        instructions: "Is the customer asking for a refund?",\n        criteria: { true: "They want money back.", false: "They want something else." },\n      },\n    },\n  }),\n});\nif (!res.ok) throw new Error(`Jev ${res.status}: ${await res.text()}`);\nconst data = await res.json();\nconst p = data.answers.is_refund.noul;\nconsole.log(`Chance this is a refund request: ${Math.round(p * 100)}%`);',
-            'curl https://openrouter.ai/api/alpha/decisions \\\n  -H "Authorization: Bearer $OPENROUTER_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{\n    "model": "typesafe/jev-1.13",\n    "state": "Hi, I was charged twice for my order last week. Can I get one of those payments back?",\n    "questions": {\n      "is_refund": {\n        "type": "noul",\n        "instructions": "Is the customer asking for a refund?",\n        "criteria": {"true": "They want money back.", "false": "They want something else."}\n      }\n    }\n  }\'') +
-          '<h2 id="answer">3. Read the answer</h2><p>The reply comes back in a fraction of a second and looks like this (values vary slightly from run to run):</p>' +
-          json({ id: 'gen-dec-...', model: 'typesafe/jev-1.13-20260917', provider: 'TypeSafe', answers: { is_refund: { type: 'noul', noul: 0.98 } }, usage: { input_tokens: 61, output_tokens: 0, cost: 0.0000026 } }) +
+          tabs3('# first_call.py\nimport json\nimport os\nimport requests\n\nmessage = "Hi, I was charged twice for my order last week. Can I get one of those payments back?"\n\nresp = requests.post(\n    "https://openrouter.ai/api/v1/decisions",\n    headers={"Authorization": f"Bearer {os.environ[\'OPENROUTER_API_KEY\']}"},\n    json={\n        "model": "typesafe/jev-1.16",\n        "state": message,\n        "questions": {\n            "is_refund": {\n                "type": "noul",\n                "instructions": "Is the customer asking for a refund?",\n                "criteria": {\n                    "true": "They want money back.",\n                    "false": "They want something else.",\n                },\n            },\n        },\n    },\n    timeout=15,\n)\nresp.raise_for_status()\ndata = resp.json()\nprint(json.dumps(data, indent=2))\n\np = data["answers"]["is_refund"]["noul"]\nprint(f"Chance this is a refund request: {p:.0%}")',
+            '// first-call.ts (Node 18+ has fetch built in)\nconst message = "Hi, I was charged twice for my order last week. Can I get one of those payments back?";\n\nconst res = await fetch("https://openrouter.ai/api/v1/decisions", {\n  method: "POST",\n  headers: {\n    Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,\n    "Content-Type": "application/json",\n  },\n  body: JSON.stringify({\n    model: "typesafe/jev-1.16",\n    state: message,\n    questions: {\n      is_refund: {\n        type: "noul",\n        instructions: "Is the customer asking for a refund?",\n        criteria: { true: "They want money back.", false: "They want something else." },\n      },\n    },\n  }),\n});\nif (!res.ok) throw new Error(`Jev ${res.status}: ${await res.text()}`);\nconst data = await res.json();\nconst p = data.answers.is_refund.noul;\nconsole.log(`Chance this is a refund request: ${Math.round(p * 100)}%`);',
+            'curl https://openrouter.ai/api/v1/decisions \\\n  -H "Authorization: Bearer $OPENROUTER_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{\n    "model": "typesafe/jev-1.16",\n    "state": "Hi, I was charged twice for my order last week. Can I get one of those payments back?",\n    "questions": {\n      "is_refund": {\n        "type": "noul",\n        "instructions": "Is the customer asking for a refund?",\n        "criteria": {"true": "They want money back.", "false": "They want something else."}\n      }\n    }\n  }\'') +
+          '<h2 id="answer">3. Read the answer</h2><p>The reply comes back in a fraction of a second. This one is illustrative, in the exact shape Jev returns (the numbers vary slightly from run to run):</p>' +
+          json({ id: 'gen-dec-...', model: 'typesafe/jev-1.16-20261216', provider: 'TypeSafe', answers: { is_refund: { type: 'noul', noul: 0.98 } }, usage: { input_tokens: 61, output_tokens: 12, cost: 0.0000026 } }) +
           '<ul><li><code>answers</code> has one entry per question, under the name you gave it.</li><li><code>noul</code> is the probability that the statement is true: 0.98 means "almost certainly a refund request".</li>' +
-          '<li><code>model</code> shows the dated snapshot that answered. <code>output_tokens</code> is 0: you only pay for input.</li><li><code>usage.cost</code> is the price of this call in US dollars: about a quarter of a thousandth of a cent.</li></ul>' +
+          '<li><code>model</code> shows the dated snapshot that answered. <code>output_tokens</code> can be above 0, but output is free: you only pay for input.</li><li><code>usage.cost</code> is the price of this call in US dollars: about a quarter of a thousandth of a cent.</li></ul>' +
           '<h2 id="act">4. Act on it</h2><p>A probability is only useful once your code compares it to a threshold:</p>' +
           code({ lang: 'python', label: 'route.py', code: 'if p >= 0.85:\n    route_to("refunds")\nelif p <= 0.15:\n    route_to("general")\nelse:\n    route_to("human-triage")   # Jev isn\'t sure either way' }) +
-          co('Call the <b>decisions</b> endpoint (<code>/api/alpha/decisions</code>). Sending <code>typesafe/jev-1.13</code> to <code>/chat/completions</code> returns a 400: Jev is not a chat model.', 'warn') +
+          co('Call the <b>decisions</b> endpoint (<code>/api/v1/decisions</code>). Sending a Jev model to <code>/chat/completions</code> returns a 400: Jev is not a chat model.', 'warn') +
           co('Keep the key on your server. Calls are billed to your account, so never ship it in browser or mobile code.', 'warn', 'lock') +
           '<p>Next: ' + link('learn/anatomy', 'what every field in the request and response means') + ', or jump into the ' + link('playground', 'playground') + ' and try your own text.</p>';
       } },
@@ -97,7 +97,7 @@
         return '<p class="lead">Every Jev call has the same shape: one <b>state</b>, a map of named <b>questions</b>, and back comes a map of <b>answers</b> under the same names.</p>' +
           '<h2 id="request">The request</h2>' +
           JB.table(['Field', 'Required', 'What it is'], [
-            ['<code>model</code>', 'yes', '<code>typesafe/jev-1.13</code> on OpenRouter (<code>jev-latest</code> on TypeSafe\'s own API).'],
+            ['<code>model</code>', 'yes', '<code>typesafe/jev-1.16</code> on OpenRouter, <code>jev-1.16.0</code> on TypeSafe\'s own API. 1.13 and 1.14 still work.'],
             ['<code>state</code>', 'yes', 'What Jev decides about: a string, a JSON object or an array.'],
             ['<code>questions</code>', 'yes', 'A map of <i>name → question</i>. The names come back as the keys of <code>answers</code>.'],
             ['<code>session_id</code>, <code>user</code>', 'no', 'Up to 256 characters each, for grouping and observability on OpenRouter.'],
@@ -107,17 +107,17 @@
           JB.table(['Field', 'choice', 'noul', 'score'], [
             ['<code>type</code>', '"choice"', '"noul"', '"score"'],
             ['<code>instructions</code>', 'What to decide', 'The statement to judge', 'What to rate'],
-            ['<code>criteria</code>', '<code>{"label": "description", …}</code> (a description may be <code>null</code>)', '<code>{"true": "…", "false": "…"}</code>', '<code>["level 0", "level 1", …]</code>, 2 to 10 levels']]) +
+            ['<code>criteria</code>', '<code>{"label": "description", …}</code> (a description may be <code>null</code>)', '<code>{"true": "…", "false": "…"}</code> (optional)', '<code>["level 0", "level 1", …]</code>, 2 to 10 levels']]) +
           '<p>Question names are yours: <code>is_refund</code>, <code>team</code>, <code>urgency</code>. Use names your code will read well.</p>' +
           '<h3>State can be structured</h3><p>Give Jev the context it needs, and nothing it doesn\'t (irrelevant state lowers accuracy):</p>' +
           code({ lang: 'json', label: 'state as JSON', code: JSON.stringify({ state: { message: 'Still no parcel and the tracking hasn\'t moved since Monday.', customer: { plan: 'pro', tickets_last_30_days: 3 }, order: { status: 'shipped', days_since_ship: 6 } } }, null, 2) }) +
           '<h2 id="response">The response</h2>' +
           JB.table(['Field', 'What it is'], [
             ['<code>id</code>', 'The call\'s id (<code>gen-dec-…</code> on OpenRouter).'],
-            ['<code>model</code>', 'The dated snapshot that answered, e.g. <code>typesafe/jev-1.13-20260917</code>. Log it.'],
+            ['<code>model</code>', 'The dated snapshot that answered, e.g. <code>typesafe/jev-1.16-20261216</code>. Log it.'],
             ['<code>provider</code>', 'Who served it (TypeSafe).'],
             ['<code>answers</code>', 'One answer per question name.'],
-            ['<code>usage</code>', '<code>input_tokens</code>, <code>output_tokens</code> (0) and <code>cost</code> in USD.']]) +
+            ['<code>usage</code>', '<code>input_tokens</code>, <code>output_tokens</code> (free) and <code>cost</code> in USD.']]) +
           '<h3>Answer shapes</h3>' +
           JB.table(['type', 'fields', 'example'], [
             ['choice', '<code>choice</code>, <code>confidence</code>, <code>probabilities</code> (by label, sum to 1)', '<code>{"choice": "billing", "confidence": 0.96, "probabilities": {"billing": 0.97, "tech": 0.01, …}}</code>'],
@@ -145,7 +145,7 @@
           '<h2 id="tips">Tips</h2><ul><li><b>Describe every option.</b> The descriptions are how Jev tells them apart. A description may be <code>null</code> when the label says it all (<code>"yes"</code>, <code>"no"</code>).</li>' +
           '<li><b>Add an escape hatch.</b> Jev always picks something. Add <code>other</code> or <code>unclear</code> when the input can be thin.</li>' +
           '<li><b>Keep the option order fixed.</b> Probabilities can shift a little when options are reordered, so don\'t shuffle them between calls.</li>' +
-          '<li><b>Many options are fine.</b> Integrations such as Langfuse allow 2 to 255 options. Very long lists of near-identical options get lower confidence.</li></ul>';
+          '<li><b>Many options are fine.</b> Jev takes up to 255 options in a choice. Very long lists of near-identical options get lower confidence.</li></ul>';
       } },
 
     { id: 'noul', group: 'The three primitives', icon: 'toggle', mins: 4, title: 'Noul: yes or no', blurb: 'The probability that a statement is true. Spelled noul, and it has no confidence field.',
@@ -243,20 +243,20 @@
       body: function () {
         return '<p class="lead">Jev calls are small and fast, so the production work is mostly plumbing: run many at once, retry politely, pin versions and watch the bill.</p>' +
           '<h2 id="async">Many calls at once</h2>' +
-          tabs3('# batch.py: classify thousands of rows with bounded concurrency\nimport asyncio\nimport os\nimport httpx\n\nURL = "https://openrouter.ai/api/alpha/decisions"\nHEADERS = {"Authorization": f"Bearer {os.environ[\'OPENROUTER_API_KEY\']}"}\nRETRY = {429, 500, 502, 503, 524, 529}\n\n\nasync def ask(client, sem, state, questions, tries=4):\n    async with sem:\n        for attempt in range(tries):\n            r = await client.post(URL, headers=HEADERS, timeout=20,\n                                  json={"model": "typesafe/jev-1.13", "state": state, "questions": questions})\n            if r.status_code in RETRY and attempt < tries - 1:\n                await asyncio.sleep(0.5 * 2 ** attempt)    # 0.5s, 1s, 2s\n                continue\n            r.raise_for_status()\n            return r.json()\n\n\nasync def main(texts, questions):\n    sem = asyncio.Semaphore(20)                         # at most 20 in flight\n    async with httpx.AsyncClient() as client:\n        return await asyncio.gather(*(ask(client, sem, t, questions) for t in texts))\n\nresults = asyncio.run(main(texts, QUESTIONS))',
+          tabs3('# batch.py: classify thousands of rows with bounded concurrency\nimport asyncio\nimport os\nimport httpx\n\nURL = "https://openrouter.ai/api/v1/decisions"\nHEADERS = {"Authorization": f"Bearer {os.environ[\'OPENROUTER_API_KEY\']}"}\nRETRY = {429, 500, 502, 503, 524, 529}\n\n\nasync def ask(client, sem, state, questions, tries=4):\n    async with sem:\n        for attempt in range(tries):\n            r = await client.post(URL, headers=HEADERS, timeout=20,\n                                  json={"model": "typesafe/jev-1.16", "state": state, "questions": questions})\n            if r.status_code in RETRY and attempt < tries - 1:\n                await asyncio.sleep(0.5 * 2 ** attempt)    # 0.5s, 1s, 2s\n                continue\n            r.raise_for_status()\n            return r.json()\n\n\nasync def main(texts, questions):\n    sem = asyncio.Semaphore(20)                         # at most 20 in flight\n    async with httpx.AsyncClient() as client:\n        return await asyncio.gather(*(ask(client, sem, t, questions) for t in texts))\n\nresults = asyncio.run(main(texts, QUESTIONS))',
             '// batch.ts: p-limit keeps 20 requests in flight\nimport pLimit from "p-limit";\nimport { ask } from "./jev";\n\nconst limit = pLimit(20);\nconst results = await Promise.all(texts.map((t) => limit(() => askWithRetry(t, QUESTIONS))));\n\nasync function askWithRetry(state: string, questions: object, tries = 4) {\n  for (let i = 0; ; i++) {\n    try {\n      return await ask(state, questions as any);\n    } catch (e) {\n      if (i >= tries - 1) throw e;\n      await new Promise((r) => setTimeout(r, 500 * 2 ** i));\n    }\n  }\n}') +
           '<h2 id="checklist">Checklist</h2><ul>' +
           '<li><b>Key on the server only.</b> Use a separate key per environment and set spending limits on it.</li>' +
-          '<li><b>Retry 429, 5xx, 524 and 529</b> with exponential backoff. Don\'t retry 400 (fix the request) or 402 (add credits).</li>' +
-          '<li><b>Pin versions when it matters.</b> <code>typesafe/jev-1.13</code> resolves to the current 1.13 release; the response\'s <code>model</code> shows the dated snapshot. <code>~typesafe/jev-latest</code> tracks the newest release (handy for experiments, risky for tuned thresholds).</li>' +
+          '<li><b>Retry 429, 5xx, 524 and 529</b> with exponential backoff. If the reply has a <code>Retry-After</code> header, wait that long. Don\'t retry 400, 401, 403, 404, 413 or 422: fix the request or the key. A 402 usually means add credits or raise the key\'s limit; only the <code>openrouter_in_flight_budget</code> kind clears by itself (see ' + link('errors/402', 'the error lookup') + ').</li>' +
+          '<li><b>Pin versions when it matters.</b> <code>typesafe/jev-1.16</code> resolves to the current 1.16 release; the response\'s <code>model</code> shows the dated snapshot. OpenRouter\'s <code>~typesafe/jev-latest</code> follows the newest release (1.16 today), while TypeSafe\'s own <code>jev-latest</code> points at 1.14.0 and <code>jev-preview</code> at 1.16.0. Aliases move, so don\'t put tuned thresholds behind one.</li>' +
           '<li><b>Expect small run-to-run differences</b> in probabilities. Don\'t write tests that expect identical numbers; test the decision your code makes.</li>' +
           '<li><b>Log the answer, the confidence, the model snapshot and the final human decision.</b> That log is your training set for thresholds.</li>' +
           '<li><b>Track cost</b> from <code>usage.cost</code>; alert on spikes (usually someone sending whole documents as state).</li>' +
-          '<li><b>Mind the context:</b> 32K tokens on OpenRouter (TypeSafe\'s docs mention 64K on their own API). Trim the state to what matters.</li>' +
-          '<li><b>The OpenRouter Decisions API is in alpha</b> (it\'s in the URL). Wrap it in your own <code>ask()</code> so a change touches one function.</li></ul>' +
+          '<li><b>Mind the context:</b> TypeSafe allows 64k tokens per request and 32k per question (NanoGPT: 32K). A <code>TypeSafe-Danger-Zone-Long-Context: true</code> header raises both to 262k on TypeSafe\'s own API. Trim the state to what matters anyway.</li>' +
+          '<li><b>Use the stable address.</b> OpenRouter\'s Decisions API is at <code>/api/v1/decisions</code>; the older <code>/api/alpha/decisions</code> takes the same body but its shape may change. Wrap the call in your own <code>ask()</code> so a change touches one function.</li></ul>' +
           '<h2 id="privacy">Privacy and data handling</h2><p>On OpenRouter you can restrict routing with provider preferences:</p>' +
-          code({ lang: 'json', label: 'request with provider preferences', code: JSON.stringify({ model: 'typesafe/jev-1.13', state: '…', questions: { '…': {} }, provider: { zdr: true, data_collection: 'deny' }, session_id: 'inbox-2026-10-31', trace: { trace_id: 'abc123', span_name: 'triage' } }, null, 2) }) +
-          '<p><code>zdr: true</code> uses only zero-data-retention endpoints; <code>data_collection: "deny"</code> only providers that don\'t collect data. If none qualify, the request fails instead of quietly going elsewhere. Strip personal data you don\'t need from the state anyway.</p>';
+          code({ lang: 'json', label: 'request with provider preferences', code: JSON.stringify({ model: 'typesafe/jev-1.16', state: '…', questions: { '…': {} }, provider: { zdr: true, data_collection: 'deny' }, session_id: 'inbox-2026-12-26', trace: { trace_id: 'abc123', span_name: 'triage' } }, null, 2) }) +
+          '<p><code>zdr: true</code> uses only endpoints with no routine storage of prompts (OpenRouter describes one exception, for illegal child abuse material); <code>data_collection: "deny"</code> only providers that don\'t collect data. If none qualify, the request fails instead of quietly going elsewhere. Strip personal data you don\'t need from the state anyway.</p>';
       } },
 
     /* ================================================================ REFERENCE */
@@ -264,20 +264,20 @@
       body: function () {
         return '<p class="lead">You can reach Jev several ways. The questions and answers have the same shape everywhere; the endpoint, the model name and the key differ.</p>' +
           JB.table(['Where', 'Endpoint', 'Model', 'Key'], [
-            ['<b>OpenRouter</b>', '<code>POST https://openrouter.ai/api/alpha/decisions</code>', '<code>typesafe/jev-1.13</code>, <code>~typesafe/jev-latest</code>', '<code>OPENROUTER_API_KEY</code>'],
-            ['<b>TypeSafe</b> (the maker)', '<code>POST https://api.typesafe.ai/v1/systemone</code>', '<code>jev-latest</code>', '<code>TYPESAFE_API_KEY</code> from console.typesafe.ai'],
+            ['<b>OpenRouter</b>', '<code>POST https://openrouter.ai/api/v1/decisions</code>', '<code>typesafe/jev-1.16</code>, <code>-1.14</code>, <code>-1.13</code>, <code>~typesafe/jev-latest</code>', '<code>OPENROUTER_API_KEY</code>'],
+            ['<b>TypeSafe</b> (the maker)', '<code>POST https://api.typesafe.ai/v1/systemone</code>', '<code>jev-1.16.0</code>, <code>jev-1.14.0</code>; aliases <code>jev-latest</code> (1.14.0) and <code>jev-preview</code> (1.16.0)', '<code>TYPESAFE_API_KEY</code> from console.typesafe.ai'],
             ['<b>NanoGPT</b>', '<code>POST https://api.nano-gpt.com/api/v1/decisions</code> (also <code>/api/v1/systemone</code> for the TypeSafe SDK)', '<code>typesafe/jev-1.13</code>, <code>typesafe/jev-latest</code>', 'NanoGPT key']]) +
           '<h2 id="sdk">TypeSafe\'s SDKs</h2>' +
           code([{ label: 'Python', key: 'python', lang: 'bash', code: 'pip install typesafe-sdk        # or: uv add typesafe-sdk' }, { label: 'TypeScript', key: 'ts', lang: 'bash', code: 'npm install @typesafe-ai/sdk' }]) +
-          code([{ label: 'Python', key: 'python', lang: 'python', code: 'from typesafe_sdk import Choice, Noul, Score, TypeSafeClient\n\nticket = "Our API started returning 500 errors 20 minutes ago and we can\'t process orders."\n\nwith TypeSafeClient(model="jev-latest") as client:  # reads TYPESAFE_API_KEY\n    response = client.system_one(\n        state=ticket,\n        questions={\n            "department": Choice(\n                instructions="Which team should handle this",\n                criteria={\n                    "billing": "Payment or subscription issues",\n                    "technical": "Bugs or integration problems",\n                    "sales": "Pricing or account questions",\n                },\n            ),\n            "frustration": Score(\n                instructions="How frustrated the customer appears",\n                criteria=["Calm, just stating facts", "Frustrated but civil", "Very angry, strong language"],\n            ),\n            "is_urgent": Noul(instructions="The message conveys urgency or time-sensitivity"),\n        },\n    )\n\nprint(response.choices["department"].choice)\nprint(response.scores["frustration"].score)\nprint(response.nouls["is_urgent"].noul)' },
-            { label: 'TypeScript', key: 'ts', lang: 'ts', code: 'import { choice, noul, score, TypeSafeClient } from "@typesafe-ai/sdk";\n\nconst client = new TypeSafeClient({ defaultModel: "jev-latest" }); // reads TYPESAFE_API_KEY\nconst response = await client.systemOne({\n  state: ticket,\n  questions: {\n    department: choice("Which team should handle this", {\n      billing: "Payment or subscription issues",\n      technical: "Bugs or integration problems",\n      sales: "Pricing or account questions",\n    }),\n    frustration: score("How frustrated the customer appears", [\n      "Calm, just stating facts",\n      "Frustrated but civil",\n      "Very angry, strong language",\n    ]),\n    is_urgent: noul("The message conveys urgency or time-sensitivity"),\n  },\n});\n\nconsole.log(response.answers.department.choice);\nconsole.log(response.answers.frustration.score);\nconsole.log(response.answers.is_urgent.noul);' }]) +
-          '<p>The TypeSafe SDK can also be pointed at OpenRouter\'s or NanoGPT\'s base URL. TypeSafe also publishes agent skills, e.g. for Claude Code: <code>claude plugin marketplace add typesafe-ai/skills</code>.</p>' +
+          code([{ label: 'Python', key: 'python', lang: 'python', code: 'from typesafe_sdk import Choice, Noul, Score, TypeSafeClient\n\nticket = "Our API started returning 500 errors 20 minutes ago and we can\'t process orders."\n\nwith TypeSafeClient(model="jev-1.16.0") as client:  # reads TYPESAFE_API_KEY\n    response = client.system_one(\n        state=ticket,\n        questions={\n            "department": Choice(\n                instructions="Which team should handle this",\n                criteria={\n                    "billing": "Payment or subscription issues",\n                    "technical": "Bugs or integration problems",\n                    "sales": "Pricing or account questions",\n                },\n            ),\n            "frustration": Score(\n                instructions="How frustrated the customer appears",\n                criteria=["Calm, just stating facts", "Frustrated but civil", "Very angry, strong language"],\n            ),\n            "is_urgent": Noul(instructions="The message conveys urgency or time-sensitivity"),\n        },\n    )\n\nprint(response.choices["department"].choice)\nprint(response.scores["frustration"].score)\nprint(response.nouls["is_urgent"].noul)' },
+            { label: 'TypeScript', key: 'ts', lang: 'ts', code: 'import { choice, noul, score, TypeSafeClient } from "@typesafe-ai/sdk";\n\nconst client = new TypeSafeClient({ defaultModel: "jev-1.16.0" }); // reads TYPESAFE_API_KEY\nconst response = await client.systemOne({\n  state: ticket,\n  questions: {\n    department: choice("Which team should handle this", {\n      billing: "Payment or subscription issues",\n      technical: "Bugs or integration problems",\n      sales: "Pricing or account questions",\n    }),\n    frustration: score("How frustrated the customer appears", [\n      "Calm, just stating facts",\n      "Frustrated but civil",\n      "Very angry, strong language",\n    ]),\n    is_urgent: noul("The message conveys urgency or time-sensitivity"),\n  },\n});\n\nconsole.log(response.answers.department.choice);\nconsole.log(response.answers.frustration.score);\nconsole.log(response.answers.is_urgent.noul);' }]) +
+          '<p>The Python SDK (0.7.6) needs Python 3.11 or newer; the JavaScript SDK (0.7.0) needs Node.js 22 or newer. To use the SDK with an OpenRouter key, set <code>TYPESAFE_BASE_URL=https://openrouter.ai/api</code> and put the OpenRouter key in <code>TYPESAFE_API_KEY</code>. NanoGPT has a <code>/api/v1/systemone</code> address too. TypeSafe also publishes agent skills, e.g. for Claude Code: <code>claude plugin marketplace add typesafe-ai/skills</code>.</p>' +
           '<h2 id="ecosystem">Around the ecosystem</h2><ul>' +
           '<li><b>Langfuse</b> has "decision model evaluators": score your LLM traces with Jev questions (1 to 50 questions per evaluator, 2 to 255 choice options, 2 to 10 score levels). Cheaper than LLM-as-a-judge, but no written reasoning.</li>' +
           '<li><b>jevkit</b> (<code>pip install jevkit</code>) is a small <i>unofficial</i> community wrapper for OpenRouter\'s Decisions API with a confidence <code>gate()</code> helper.</li>' +
           '<li><b>Other decision models</b> accept the same request format on OpenRouter and NanoGPT (for example Liquid D1, Perplexity\'s Decider and Cloudflare\'s Clef, some of which read images). If you switch, re-check your thresholds.</li>' +
           '<li><b>Open-source models you run yourself</b> (Laya, Kev, jevos, Ollaya) take TypeSafe\'s request on your own machine, so nothing leaves it. See ' + link('learn/self-host', 'Self-hosting: open-source alternatives') + '.</li></ul>' +
-          co('Images: OpenRouter\'s Decisions API also defines image <code>assets</code> and a <code>box</code> question type for models that read pictures. TypeSafe describes Jev as text-only for now, so plan on text.', '', 'image');
+          co('Images: Jev reads PNG and JPEG pictures as well as text, and 1.14 and newer can answer a <code>box</code> question (where in the picture?). TypeSafe\'s JavaScript SDK needs a <code>TypeSafe-Danger-Zone-Images: true</code> header for them. NanoGPT\'s Jev takes text only. This guide sticks to text.', '', 'image');
       } },
 
     { id: 'self-host', group: 'Reference', icon: 'unlock', mins: 5, title: 'Self-hosting: open-source alternatives', blurb: 'Keep your data at home: Laya, Kev, jevos and Ollaya answer the same questions on your own machine.',
@@ -342,13 +342,18 @@
           co('Spotted another one? Tell us with <a href="#" data-feedback="idea">Submit feedback</a> and we\'ll add it.', '', 'chat');
       } },
 
-    { id: 'resources', group: 'Reference', icon: 'book', mins: 2, title: 'Sources and further reading', blurb: 'Where the facts in this guide come from. Checked 31 October 2026.',
+    { id: 'resources', group: 'Reference', icon: 'book', mins: 2, title: 'Sources and further reading', blurb: 'Where the facts in this guide come from. Checked 26 December 2026.',
       body: function () {
         var S = [
           ['https://docs.typesafe.ai', 'TypeSafe documentation', 'What Jev and System One are, primitives, confidence formulas, patterns, quickstart and SDKs.'],
           ['https://docs.typesafe.ai/confidence.md', 'TypeSafe: Confidence', 'The choice and score confidence formulas and threshold guidance.'],
           ['https://openrouter.ai/docs/guides/community/jev-tutorial', 'OpenRouter: Jev tutorial', 'Making your first decision call, response shapes and gotchas.'],
-          ['https://openrouter.ai/docs/api/api-reference/alphadecisions/submit-a-decisions-request', 'OpenRouter: Decisions API reference', 'The full request and response schema, provider preferences and error codes.'],
+          ['https://docs.typesafe.ai/models.md', 'TypeSafe: Models', 'Versions, prices, limits, aliases and how long each version is kept.'],
+          ['https://docs.typesafe.ai/changelog.md', 'TypeSafe: Changelog', 'What changed in each Jev version.'],
+          ['https://docs.typesafe.ai/api/errors.md', 'TypeSafe: Errors', 'Status codes, request limits and what to retry.'],
+          ['https://openrouter.ai/docs/guides/features/decisions.md', 'OpenRouter: Decisions guide', 'The stable /api/v1/decisions address, question types and a recorded response.'],
+          ['https://openrouter.ai/docs/api_reference/errors-and-debugging.md', 'OpenRouter: Errors and debugging', 'Error codes, which 402s clear by themselves, and Retry-After.'],
+          ['https://openrouter.ai/docs/guides/best-practices/spend-controls.md', 'OpenRouter: Spend controls', 'Key limits, guardrail and workspace budgets, and why spend can overshoot.'],
           ['https://docs.nano-gpt.com/api-reference/endpoint/jev-decisions.md', 'NanoGPT: Decisions endpoint', 'Another host for Jev and other decision models, with limits per model.'],
           ['https://www.firecrawl.dev/blog/openai-decisions-api-vs-jev', 'Firecrawl: OpenAI\'s Decisions API vs Jev', 'Launch date, pricing, latency figures and a comparison with OpenAI\'s preview.'],
           ['https://langfuse.com/docs/evaluation/evaluation-methods/decision-models', 'Langfuse: Decision model evaluators', 'Using Jev to evaluate LLM traces.'],
@@ -356,14 +361,16 @@
           ['https://huggingface.co/convaiinnovations/laya', 'Laya model card (checked 5 Nov 2026)', 'The open-source alternative used in the self-hosting chapter. More sources on the Open source page.']];
         return '<p class="lead">Jev Buddy is an independent guide. Every fact here comes from the pages below; prices, limits and endpoints can change, so check them before you ship.</p>' +
           '<div class="lr-src">' + S.map(function (s) { return '<a href="' + s[0] + '" target="_blank" rel="noopener"><b>' + esc(s[1]) + '</b> ' + UI.icon('external') + '<span>' + esc(s[2]) + '</span><code>' + esc(s[0].replace('https://', '')) + '</code></a>'; }).join('') + '</div>' +
-          co('Prices and latency figures are as reported in October 2026 ($0.042 per million input tokens and $0 for output on OpenRouter; 0.21 s median latency). Sample outputs in this guide are illustrative, in the exact shape Jev returns.', '', 'info');
+          co('Prices were checked on 26 December 2026 ($0.042 per million input tokens, output free; Jev 1.16 costs $0.021 until 31 December 2026 UTC). Latency figures are as reported in October 2026 (0.21 s median). Sample outputs in this guide are illustrative, in the exact shape Jev returns.', '', 'info');
       } }
   ];
   JB.CHAPTERS = CH;
 
   JB.chapter = function (id) {
     var c = CH.filter(function (x) { return x.id === id; })[0];
-    return c ? c.body() : '';
+    if (!c) return '';
+    JB._stamp = JB.KB.CHAPTERS[id] || null;   // every code block in the chapter shows when it was checked
+    try { return c.body(); } finally { JB._stamp = null; }
   };
   JB.chapterList = function () {
     return JSON.stringify(CH.map(function (c) { return { id: c.id, group: c.group, icon: c.icon, mins: c.mins, title: c.title, blurb: c.blurb }; }));
@@ -388,7 +395,7 @@
   var OPTS = [
     { id: 'laya', name: 'Laya', maker: 'Convai Innovations', lic: 'Apache-2.0', size: '421M (English) · 322M (100+ languages)', hw: ['cpu', 'gpu', 'node', 'app'],
       server: 'laya-serve · port 8000', status: ['Active', 'good'], best: 'Start here',
-      pitch: 'The best-known open alternative. A small, fast model you install with pip. Its server takes the same request as TypeSafe\'s API.' },
+      pitch: 'The best-known open alternative. A small, fast model you install with pip. Its server takes the same request as TypeSafe\'s API. Version 0.7.0 came out on 26 December 2026.' },
     { id: 'ollaya', name: 'Ollaya', maker: 'Mert Cobanov', lic: 'Apache-2.0 (each model has its own)', size: 'Serves 29 model families', hw: ['cpu', 'mac', 'gpu', 'app'],
       server: 'port 11435', status: ['Active', 'good'], best: 'Easiest',
       pitch: '"Ollama for decision models": one installer or desktop app that downloads and serves Laya, Kev, d1 and more behind one address.' },
@@ -397,7 +404,7 @@
       pitch: 'Built as a drop-in: TypeSafe\'s own SDK works unchanged. Bigger models, so it wants a GPU or a Mac with plenty of memory.' },
     { id: 'jevos', name: 'jevos', maker: 'feder-cr', lic: 'MIT', size: 'About 1 GB of memory', hw: ['cpu'],
       server: 'jev serve · port 8017', status: ['Active', 'good'], best: 'No Python',
-      pitch: 'One program, CPU only. Download, unzip, run. Yes/no questions are its strength; scores are still early.' },
+      pitch: 'One program, CPU only, for Windows, Linux and macOS. Download, unzip, run. Yes/no questions are its strength; scores are still early.' },
     { id: 'd1', name: 'd1-omni-600M', maker: 'Liquid AI', lic: 'LFM Open License v1.0', size: '587M · text, images and audio', hw: ['cpu', 'mac', 'gpu'],
       server: 'None: call it from Python', status: ['Research release', 'warn'],
       pitch: 'A small model that also reads pictures and sound. Python only, no server. Read the licence before commercial use.' },
@@ -410,7 +417,7 @@
   ];
 
   /* ---------------------------------------------------------------- the switch */
-  var SWITCH_PY = '# Before: Jev through OpenRouter\n# URL = "https://openrouter.ai/api/alpha/decisions"\n\n# After: your own open-source server (Laya, Kev, jevos, Ollaya...)\nimport os\nimport requests\n\nBASE = os.environ.get("DECISIONS_URL", "http://127.0.0.1:8000")\nKEY = os.environ.get("DECISIONS_API_KEY")          # if you set one on the server\n\n\ndef ask(state, questions, model=None):\n    body = {"state": state, "questions": questions}\n    if model:                                     # only if the server hosts several models\n        body["model"] = model\n    r = requests.post(BASE + "/v1/systemone", json=body, timeout=30,\n                      headers={"Authorization": f"Bearer {KEY}"} if KEY else {})\n    r.raise_for_status()\n    return r.json()["answers"]';
+  var SWITCH_PY = '# Before: Jev through OpenRouter\n# URL = "https://openrouter.ai/api/v1/decisions"\n\n# After: your own open-source server (Laya, Kev, jevos, Ollaya...)\nimport os\nimport requests\n\nBASE = os.environ.get("DECISIONS_URL", "http://127.0.0.1:8000")\nKEY = os.environ.get("DECISIONS_API_KEY")          # if you set one on the server\n\n\ndef ask(state, questions, model=None):\n    body = {"state": state, "questions": questions}\n    if model:                                     # only if the server hosts several models\n        body["model"] = model\n    r = requests.post(BASE + "/v1/systemone", json=body, timeout=30,\n                      headers={"Authorization": f"Bearer {KEY}"} if KEY else {})\n    r.raise_for_status()\n    return r.json()["answers"]';
   var SWITCH_SDK = '# TypeSafe\'s own SDK, pointed at your server instead of api.typesafe.ai\n# (this exact line is from Kev\'s model card)\nfrom typesafe_sdk import Choice, Noul, TypeSafeClient\n\nclient = TypeSafeClient(api_key="local", base_url="http://127.0.0.1:8008", model="kev-latest")\n\n# or set it once for every script:\n#   export TYPESAFE_BASE_URL=http://localhost:11435     (Ollaya\'s port)';
   var SWITCH_TS = 'const BASE = process.env.DECISIONS_URL ?? "http://127.0.0.1:8000";\nconst KEY = process.env.DECISIONS_API_KEY;\n\nexport async function ask(state: unknown, questions: Record<string, unknown>) {\n  const res = await fetch(`${BASE}/v1/systemone`, {\n    method: "POST",\n    headers: { "Content-Type": "application/json", ...(KEY ? { Authorization: `Bearer ${KEY}` } : {}) },\n    body: JSON.stringify({ state, questions }),\n  });\n  if (!res.ok) throw new Error(`decision server ${res.status}: ${await res.text()}`);\n  return (await res.json()).answers;\n}';
   var SWITCH_CURL = 'curl -s http://127.0.0.1:8000/v1/systemone \\\n  -H "Content-Type: application/json" \\\n  -d \'{\n    "state": "I was charged twice. Please fix this ASAP.",\n    "questions": {\n      "billing": {"type": "noul", "instructions": "Is this ticket about billing?"}\n    }\n  }\'';
@@ -547,7 +554,7 @@
       code([{ label: 'Python', key: 'python', lang: 'python', code: SWITCH_PY }, { label: 'TypeScript', key: 'ts', lang: 'ts', code: SWITCH_TS }, { label: 'curl', key: 'curl', lang: 'bash', code: SWITCH_CURL }, { label: 'TypeSafe SDK', key: 'sdk', lang: 'python', code: SWITCH_SDK }]) +
       JB.table(['Server', 'Default address', 'Key setting'], [['Laya (<code>laya-serve</code>)', '<code>0.0.0.0:8000</code> (all addresses!)', '<code>LAYA_API_KEY</code>'], ['Kev (<code>kev.serve</code>)', '<code>127.0.0.1</code>, port you choose', '<code>KEV_API_KEY</code>'],
         ['jevos (<code>jev serve</code>)', '<code>127.0.0.1:8017</code>', '<code>JEV_API_KEY</code>'], ['Ollaya', 'port <code>11435</code>', '<code>OLLAYA_API_KEY</code>'], ['kev-onnx (Docker)', 'port <code>8008</code>', 'none listed']]) +
-      co('OpenRouter\'s endpoint is different (<code>/api/alpha/decisions</code> with <code>model: "typesafe/jev-1.13"</code>). The body is the same idea, so code written for OpenRouter needs the new URL and, usually, no <code>model</code> field. Answers can carry extra fields (Laya adds things like <code>prediction_set</code> and <code>route</code>): read what you need and check that <code>confidence</code> is there before you use it.', '', 'info') + '</section>';
+      co('OpenRouter\'s endpoint is different (<code>/api/v1/decisions</code> with <code>model: "typesafe/jev-1.16"</code>). The body is the same idea, so code written for OpenRouter needs the new URL and, usually, no <code>model</code> field. Answers can carry extra fields (Laya adds things like <code>prediction_set</code> and <code>route</code>): read what you need and check that <code>confidence</code> is there before you use it.', '', 'info') + '</section>';
     },
     restHtml: function () {
       return '<section class="os-sec" id="os-compare"><h2>At a glance</h2><p class="sub">From each project\'s own page on ' + CHECKED + '. Accuracy figures are the authors\' own, on different test sets, so treat them as hints, not a ranking.</p>' +
@@ -627,10 +634,10 @@
   ];
 
   function heroArt() {
-    return '<div class="lp-art" aria-hidden="true"><div class="lp-term"><div class="lp-term-bar"><i></i><i></i><i></i><span>POST /api/alpha/decisions</span><b>jev-1.13</b></div>' +
+    return '<div class="lp-art" aria-hidden="true"><div class="lp-term"><div class="lp-term-bar"><i></i><i></i><i></i><span>POST /api/v1/decisions</span><b>jev-1.16</b></div>' +
       '<div class="lp-term-in"><div><div class="lbl">state</div><div class="lp-state" data-lp-state></div></div>' +
       '<div><div class="lbl">answers</div><div class="lp-ans">' + [0, 1, 2].map(function () { return '<div class="lp-a"><span class="nm"></span><span class="tr"><b></b></span><span class="v"></span></div>'; }).join('') + '</div></div></div>' +
-      '<div class="lp-term-foot"><span>latency <b data-lp-ms>–</b></span><span>output tokens <b>0</b></span><span>cost <b>$0.000004</b></span></div></div>' +
+      '<div class="lp-term-foot"><span>latency <b data-lp-ms>–</b></span><span>output <b>free</b></span><span>cost <b>$0.000004</b></span></div></div>' +
       '<div class="lp-float">' + UI.icon('check') + 'No JSON parsing. Ever.</div></div>';
   }
 
@@ -674,7 +681,7 @@
 
 /* JB.search(q, n): the search palette (Ctrl/Cmd+K or "/", Dialogs/Search). Everything is searched in the browser:
    the guide's chapters (and their sections, so a hit can open #learn/<chapter>/<section>), the Gotchas table
-   (JB.GOTCHAS), error codes (JB.ERRORS, each fix as the guide states it), the use cases (JB.EXAMPLES), the Open source
+   (JB.GOTCHAS), error fixes, common questions and changes (JB.KB in jb-kb.js), the use cases (JB.EXAMPLES), the Open source
    page's sections and the tools. Returns JSON: [{kind, title, snippet (HTML, matches in <mark>), go, icon}].
    Scoring: every word must match (prefix match; numbers match whole); title hits weigh most, a phrase bonus, error
    codes first when you type a number. The index is built once, on the first search. */
@@ -682,16 +689,15 @@
   'use strict';
   var esc = UI.esc;
 
-  /* Error codes and their fixes, as the guide states them (Going to production, Gotchas, Your first call). */
-  JB.ERRORS = [
-    ['400', 'Bad request', 'Fix the request; retrying won\'t help. The classic cause: sending typesafe/jev-1.13 to /chat/completions. Jev is not a chat model: call /api/alpha/decisions on OpenRouter.', 'learn/gotchas'],
-    ['402', 'Payment required', 'Add credits to your account. Don\'t retry a 402.', 'learn/production/checklist'],
-    ['429', 'Too many requests', 'Retry with exponential backoff (0.5 s, 1 s, 2 s) and keep a bounded number of requests in flight: the guide\'s batch code allows 20 at once.', 'learn/production/async'],
-    ['500 502 503', 'Server errors (5xx)', 'Retry with exponential backoff, a few tries, the same way as a 429.', 'learn/production/async'],
-    ['524 529', 'Retry these too', 'The guide\'s batch code retries 524 and 529 with the same exponential backoff as 429 and 5xx.', 'learn/production/async']
-  ];
-
   var PAGES = [
+    ['Page', 'Should I use Jev?', 'Five questions that end in yes, no, or "a simple rule is enough".', 'fit', 'target'],
+    ['Page', 'Try the code', 'Runnable examples: edit JavaScript in the page and run it without a key.', 'run', 'play'],
+    ['Page', 'Error lookup', 'Paste an error message and get the cause and the fix.', 'errors', 'alert'],
+    ['Page', 'Starter projects', 'Copy-ready projects in Python, JavaScript, FastAPI, Express, LangGraph and n8n, with errors handled.', 'starters', 'download'],
+    ['Page', 'Migration notes', 'Move from a rules engine, a chat model or an older Jev version, step by step. Turns a prompt into questions.', 'migrate', 'branch'],
+    ['Page', 'What changed', 'New versions, SDK changes and what breaks. With an RSS feed.', 'changes', 'clock'],
+    ['Page', 'Production checklist', 'Limits, logs, fallbacks and tests to tick off before you go live.', 'checklist', 'check'],
+    ['Tool', 'Budget planner', 'Cap your spending: a daily limit that holds under parallel requests, with the code.', 'tools/budget', 'wallet'],
     ['Tool', 'Check my data (calibration)', 'Paste or pick a CSV of labelled answers (confidence, correct) and get a reliability chart, accuracy, ECE, Brier score and the cheapest thresholds. Calibration on your own data, in your browser.', 'tools/thresholds/mine', 'target'],
     ['Tool', 'Threshold simulator', 'Act automatically above, ask to confirm above, a person below. How many decisions you automate, mistakes per 10k and the total cost.', 'tools/thresholds', 'gauge'],
     ['Tool', 'Cost calculator', 'What Jev costs per month at your volume against an LLM returning JSON: input tokens, output tokens, retries, price per million tokens.', 'tools/cost', 'calc'],
@@ -700,7 +706,7 @@
     ['Page', 'Recipes', 'Saved requests from the community: browse, like, fork and open them in the playground.', 'recipes', 'users'],
     ['Page', 'Open source alternatives', 'Run decisions on your own machine: Laya, Ollaya, Kev, jevos and more, with install steps.', 'opensource', 'unlock']
   ];
-  var POPULAR = ['learn/quickstart', 'learn/gotchas', 'tools/thresholds/mine', 'learn/confidence', 'opensource/laya', 'tools/cost'];
+  var POPULAR = ['learn/quickstart', 'run', 'errors', 'fit', 'starters', 'tools/thresholds/mine', 'opensource/laya', 'tools/cost'];
 
   function text(html) {
     return String(html || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<\/?(p|div|li|ul|ol|h[1-6]|td|th|tr|table|pre|br|section|details|summary)\b[^>]*>/gi, ' ').replace(/<[^>]+>/g, '')
@@ -715,9 +721,11 @@
   function build() {
     DOCS = [];
     PAGES.forEach(function (p) { add(p[0], p[1], p[2], p[3], p[4]); });
-    JB.ERRORS.forEach(function (e) {
-      add('Error fix', e[0].split(' ').join(', ') + ': ' + e[1], e[2], e[3], 'alert');
+    JB.KB.ERRORS.forEach(function (e) {
+      add('Error fix', (e.codes.length ? e.codes.join(', ') + ': ' : '') + e.title, e.cause + ' ' + e.fix + ' ' + e.any.join(' '), 'errors/' + e.id, 'alert');
     });
+    JB.KB.ANSWERS.forEach(function (a) { add('Question', a.q, a.short + ' ' + text(a.body), 'answers/' + a.slug, 'info'); });
+    JB.KB.CHANGES.forEach(function (c) { add('Change', c.title, c.what + ' ' + c.act, 'changes/' + c.id, 'clock'); });
     (JB.GOTCHAS || []).forEach(function (g) { add('Gotcha', text(g[0]), text(g[1]), 'learn/gotchas', 'alert'); });
     (JB.CHAPTERS || []).forEach(function (c) {
       var html = '';

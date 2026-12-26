@@ -1,0 +1,27 @@
+<anvil-form layout="Jev_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap nx">
+      <a class="nx-crumb" href="#build">Build</a>
+      <header class="nx-head"><h1>Should I use Jev?</h1>
+        <p>Five questions. Sometimes the honest answer is no, or a few lines of code. Your answers stay in this browser.</p></header>
+      <div class="nx-fit">
+        <anvil-component type="RepeatingPanel" name="questions" prop:item_template="Jev_Buddy.Items.FitQuestion" prop:role='["nx-qs"]'></anvil-component>
+        <aside class="nx-verdict" anvil:dom-node="verdict" aria-live="polite" tabindex="-1">
+          <p class="nx-v-kind" anvil:dom-node="kind"></p>
+          <h2 anvil:dom-node="title"></h2>
+          <p anvil:dom-node="text"></p>
+          <ul anvil:dom-node="why"></ul>
+          <div anvil:name="after">
+            <h3>Next</h3>
+            <anvil-component type="RepeatingPanel" name="next" prop:item_template="Jev_Buddy.Items.LinkRow" prop:role='["nx-links"]'></anvil-component>
+            <div class="ui-row">
+              <anvil-component type="Button" name="share_button" prop:text="Copy a link to this answer" prop:role='["btn", "btn-sm", "ic-link"]'></anvil-component>
+              <anvil-component type="Button" name="reset_button" prop:text="Start again" prop:role='["btn", "btn-sm", "btn-ghost", "ic-refresh"]'></anvil-component>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <p class="muted nx-indep">This page is fixed rules, not a model. Jev Buddy is independent of TypeSafe, which makes Jev.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

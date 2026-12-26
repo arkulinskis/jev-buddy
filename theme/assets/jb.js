@@ -31,9 +31,9 @@
   var JB = window.JB = { _n: 0, _codes: {} };
 
 
-  JB.PRICE_PER_M = 0.042;   // USD per million input tokens on OpenRouter, Oct 2026 (output tokens are free)
-  JB.MODEL = 'typesafe/jev-1.13';
-  JB.ENDPOINT = 'https://openrouter.ai/api/alpha/decisions';
+  JB.PRICE_PER_M = 0.042;   // USD per million input tokens, standard price, checked 26 Dec 2026 (output is free; 1.16 is half price until 31 Dec 2026 UTC)
+  JB.MODEL = 'typesafe/jev-1.16';
+  JB.ENDPOINT = 'https://openrouter.ai/api/v1/decisions';
   JB.CATS = { support: ['Support', 'chat'], sales: ['Sales', 'target'], safety: ['Trust & safety', 'shield'], agents: ['AI agents', 'cpu'],
     finance: ['Finance', 'wallet'], ops: ['Operations', 'layers'], content: ['Content', 'star'], other: ['Other', 'sparkle'] };
 
@@ -78,7 +78,11 @@
 
   /* ------------------------------------------------------------------ code blocks
      JB.code(blocks, title): blocks = {code, lang, label?, key?} or a list of them (shown as tabs).
-     Tabs with a key (python, ts, curl, sdk) follow the reader's last choice everywhere. */
+     Tabs with a key (python, ts, curl, sdk) follow the reader's last choice everywhere.
+     A dated label goes under the code: from blocks[0].stamp = {at, run?}, or from the chapter being drawn (JB._stamp).
+     The label itself is drawn by jb-lab.js. */
+  JB._stamp = null;
+  JB.stampHtml = function () { return ''; };
   JB.code = function (blocks, title) {
     if (!Array.isArray(blocks)) blocks = [blocks];
     var id = 'jbc' + (++JB._n), pref = UI.store.get('lang', 'python');
@@ -92,7 +96,7 @@
       '<button type="button" class="copy" data-jb-copy>' + UI.icon('copy') + 'Copy</button></div>';
     return '<div class="jb-code" data-jb-code="' + id + '" data-on="' + on + '">' + bar + blocks.map(function (b, i) {
       return '<pre' + (i === on ? '' : ' hidden') + ' data-pane="' + i + '"><code>' + JB.hl(b.code, b.lang) + '</code></pre>';
-    }).join('') + '</div>';
+    }).join('') + JB.stampHtml(blocks[0].stamp || JB._stamp, blocks) + '</div>';
   };
   JB.copy = function (text) {
     var done = function () { UI.toast('Copied to the clipboard', 'ok'); };
@@ -341,11 +345,11 @@
     var used = {};
     Object.keys(req.questions).forEach(function (n) { used[cls[req.questions[n].type]] = 1; });
     return 'from typesafe_sdk import ' + Object.keys(used).sort().concat(['TypeSafeClient']).join(', ') + '\n\n' +
-      'with TypeSafeClient(model="jev-latest") as client:  # reads TYPESAFE_API_KEY\n    response = client.system_one(\n        state=' +
+      'with TypeSafeClient(model="jev-1.16.0") as client:  # reads TYPESAFE_API_KEY\n    response = client.system_one(\n        state=' +
       (typeof req.state === 'string' ? JSON.stringify(req.state) : py(req.state, '        ')) + ',\n        questions={\n' + qs + '\n        },\n    )\n\n' + reads;
   };
   JB.genBlocks = function (req) {
-    return [{ label: 'Python', key: 'python', lang: 'python', code: JB.gen(req, 'python') },
+    return [{ label: 'Python', key: 'python', lang: 'python', code: JB.gen(req, 'python'), stamp: JB.KB ? { at: JB.KB.CHECKS.request.at, run: req.run || null } : null },
       { label: 'TypeScript', key: 'ts', lang: 'ts', code: JB.gen(req, 'ts') },
       { label: 'curl', key: 'curl', lang: 'bash', code: JB.gen(req, 'curl') },
       { label: 'TypeSafe SDK', key: 'sdk', lang: 'python', code: JB.gen(req, 'sdk') },

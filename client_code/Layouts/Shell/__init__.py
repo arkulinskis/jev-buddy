@@ -11,8 +11,8 @@ THEMES = ["auto", "light", "dark"]
 
 
 class Shell(ShellTemplate):
-    """The frame around every page: header (the six-page menu for everyone; Sign in / Join free or the account button),
-    the account menu, the footer and the phone tab bar (Guide, Use cases, Playground, Recipes + a More sheet).
+    """The frame around every page: header (the menu for everyone; Sign in / Join free or the account button),
+    the account menu, the footer and the phone tab bar (Guide, Build, Use cases, Playground + a More sheet).
     Search: the header button, the More sheet's Search, Ctrl/Cmd+K or "/" (not while typing) open Dialogs/Search.
     Pages use it with <anvil-form layout="Jev_Buddy.Layouts.Shell">.
 
@@ -48,10 +48,11 @@ class Shell(ShellTemplate):
         self.menu.visible = False
         self.sheet.visible = False
         state.set_attr(self.more_link, "aria-expanded", "false")
-        links = [{"page": p, "label": label, "icon": icon, "on": p == page} for p, label, icon in router.NAV]
+        here = "build" if page in router.UNDER_BUILD else page
+        links = [{"page": p, "label": label, "icon": icon, "on": p == here} for p, label, icon in router.NAV]
         self.nav_panel.items = links
         self.tab_panel.items = links[:4]
-        self.more_link.classes["on"] = page not in [p for p, _, _ in router.NAV[:4]] and page != "landing"
+        self.more_link.classes["on"] = here not in [p for p, _, _ in router.NAV[:4]] and page != "landing"
         self.sheet_member.visible = bool(me)
         self.sheet_guest.visible = not me
         self.sheet_admin.visible = bool(me and me.get("is_admin"))

@@ -4,7 +4,7 @@ from anvil.js import window
 
 from ._anvil_designer import SearchHitTemplate
 
-KIND_CLASS = {"Chapter": "ch", "Use case": "uc", "Open source": "os", "Gotcha": "gt", "Error fix": "er", "Tool": "tl", "Page": "pg"}
+KIND_CLASS = {"Chapter": "ch", "Use case": "uc", "Open source": "os", "Gotcha": "gt", "Error fix": "er", "Tool": "tl", "Page": "pg", "Question": "gt", "Change": "er"}
 
 
 class SearchHit(SearchHitTemplate):

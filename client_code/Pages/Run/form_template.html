@@ -1,0 +1,38 @@
+<anvil-form layout="Jev_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap nx">
+      <a class="nx-crumb" href="#build">Build</a>
+      <header class="nx-head nx-head-s"><h1 anvil:dom-node="title"></h1>
+        <p anvil:dom-node="blurb"></p></header>
+      <div class="nx-bar">
+        <label class="nx-inline">Example <anvil-component type="DropDown" name="pick"></anvil-component></label>
+        <label class="nx-inline">The server answers <anvil-component type="DropDown" name="fail"></anvil-component></label>
+        <a class="nx-quiet" href="#playground">Rather click than type? Playground</a>
+      </div>
+      <div class="nx-run">
+        <div class="nx-run-code">
+          <div anvil:dom-node="editor"></div>
+          <div class="ui-row nx-run-go">
+            <anvil-component type="Button" name="run_button" prop:text="Run" prop:role='["btn", "btn-primary", "ic-play"]'></anvil-component>
+            <anvil-component type="Button" name="stop_button" prop:text="Stop" prop:role='["btn", "ic-x"]'></anvil-component>
+            <anvil-component type="Button" name="reset_button" prop:text="Undo my changes" prop:role='["btn", "btn-ghost", "ic-refresh"]'></anvil-component>
+            <span class="muted small">Ctrl + Enter runs it</span>
+          </div>
+          <div anvil:name="try_part"><h2>Try this</h2><ul class="nx-try" anvil:dom-node="tryit"></ul></div>
+        </div>
+        <div class="nx-run-out" aria-live="polite">
+          <anvil-component type="Jev_Buddy.Components.Rich" name="out"></anvil-component>
+          <div anvil:name="idle" class="nx-idle">
+            <h2>Press Run to see what comes back</h2>
+            <p>Your code runs in a closed box inside this page. It can't reach the internet, so no key is needed and no model is asked.</p>
+            <ul>
+              <li><b>Unchanged request:</b> a recorded answer from the real model, where one exists, with its version and date.</li>
+              <li><b>Changed request:</b> we check it the way the docs describe, then answer with a simple word match. It says "Simulated" and is not Jev's opinion.</li>
+              <li><b>Wrong request:</b> you get the kind of error the API would give.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

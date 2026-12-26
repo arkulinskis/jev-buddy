@@ -6,6 +6,8 @@ The rows people paste or pick never leave the page: nothing here calls the serve
     stats(rows)                       accuracy, ECE (10 bins), Brier, the reliability bins and the high-confidence band
     prefix(rows)                      counts at or above every 0.01 step (fast slider maths for 20,000 rows)
     cheapest(rows, err, review)       the act-automatically threshold with the lowest total cost (grid 0.50 to 0.99)
+    synthetic()                       the sample data: 600 seeded decisions
+    sim(prep, act, confirm)           where every decision goes at two thresholds; used by the simulator AND the 3D gate
     sample_csv(rows)                  the sample data as "confidence,correct" CSV text
 
 Formats (header optional; comma, semicolon or tab):
@@ -177,10 +179,10 @@ def stats(rows):
         acc = r * 1.0 / cnt if cnt else None
         conf = sc / cnt if cnt else None
         if cnt:
-            ece += cnt * 1.0 / n * abs(acc - conf)
+            ece += cnt * 1.0 / n * abs(r * 1.0 / cnt - sc / cnt)
         out_bins.append({"lo": k * 1.0 / BINS, "hi": (k + 1) * 1.0 / BINS, "n": cnt, "acc": acc, "conf": conf})
     high = [(c, ok) for c, ok in rows if c >= 0.9]
-    band = {"label": "0.9+", "lo": 0.9}
+    band: dict = {"label": "0.9+", "lo": 0.9}
     if len(high) < 10:  # too few at 0.9+: use the highest bin that has answers
         top = [b for b in out_bins if b["n"]][-1]
         band = {"label": "%.1f to %.1f" % (top["lo"], top["hi"]), "lo": top["lo"]}
@@ -265,3 +267,37 @@ def cheapest(rows, err_cost, review_cost, prep=None):
 
 def sample_csv(rows):
     return "confidence,correct\n" + "\n".join("%.3f,%d" % (c, 1 if ok else 0) for c, ok in rows) + "\n"
+
+
+def _r3(x):
+    return math.floor(x * 1000 + 0.5) / 1000.0
+
+
+def synthetic():
+    """600 decisions: confidence skews high, and correctness rises with confidence (as calibration intends).
+    The same seeded generator as the JavaScript version, so the numbers match."""
+    seed, data = [7], []  # a list cell: the browser's Python has no nonlocal
+
+    def rnd():
+        seed[0] = (seed[0] * 16807) % 2147483647
+        return (seed[0] - 1) / 2147483646.0
+
+    for _ in range(600):
+        c = min(0.999, rnd() ** 0.45)
+        data.append((_r3(c), rnd() < 0.3 + 0.69 * c))  # 3 decimals, as the sample CSV writes them
+    return data
+
+
+def sim(prep, act, confirm):
+    """Counts at two thresholds: auto (of which wrong), confirm, human. The confirm line never passes the act line."""
+    ak, fk = step(act), step(min(confirm, act))
+    auto = prep["ge"][ak]
+    return {"n": prep["n"], "ak": ak, "fk": fk, "auto": auto, "wrong": prep["wrong_ge"][ak],
+            "confirm": prep["ge"][fk] - auto, "human": prep["n"] - prep["ge"][fk]}
+
+
+def blocks(rows, most=600):
+    """The rows for the 3D gate: [[bucket, right], ..] in random-looking but fixed order; an even sample above `most`."""
+    n = len(rows)
+    take = rows if n <= most else [rows[int(i * n / float(most))] for i in range(most)]
+    return [[_bucket(c), 1 if ok else 0] for c, ok in take]

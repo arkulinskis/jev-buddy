@@ -1,0 +1,37 @@
+---
+custom_component: true
+properties:
+  - name: controls
+    type: boolean
+    default_value: true
+    description: Show the threshold slider and the three numbers (the simulator has its own)
+toolbox_item:
+  title: Decision gate
+  group: Jev Buddy
+help_text: |
+  The 3D decision gate: every block is one labelled decision, standing at its confidence. Call load(rows, act, confirm)
+  and lines(act, confirm), or start_sample() for the landing page.
+---
+<div class="nx-gate">
+  <div class="nx-g-stage nd-stage" anvil:dom-node="stage" role="img">
+    <div class="nd-still nx-g-still"></div>
+    <div class="nx-g-labels" aria-hidden="true"><span>act alone</span><span>confirm</span></div>
+  </div>
+  <div class="nx-g-axis" aria-hidden="true"><span>0 not sure</span><span>how sure the model is</span><span>1 very sure</span></div>
+  <div anvil:name="panel">
+    <label class="nx-g-line"><span>Act alone above <output anvil:dom-node="line_out"></output></span>
+      <input type="range" min="0.5" max="0.99" step="0.01" anvil:dom-node="line" aria-label="Act alone above this confidence"></label>
+    <div class="nx-g-nums">
+      <div class="k-auto"><b anvil:dom-node="n_auto"></b><span>automatic</span></div>
+      <div class="k-human"><b anvil:dom-node="n_human"></b><span>a person looks</span></div>
+      <div class="k-wrong"><b anvil:dom-node="n_wrong"></b><span>automatic, but wrong</span></div>
+    </div>
+  </div>
+  <div class="nx-g-key" anvil:name="key"><span class="k-auto">automatic</span><span class="k-wrong">automatic, but wrong</span><span class="k-confirm">someone confirms</span><span class="k-human">a person decides</span></div>
+  <div class="nx-g-go">
+    <button type="button" anvil:on-dom:click="self.next_click">Drop the next one</button>
+    <button type="button" anvil:on-dom:click="self.wrong_click">Show a wrong one</button>
+    <p anvil:dom-node="say" aria-live="polite"></p>
+  </div>
+  <p class="nx-g-note" anvil:dom-node="note"></p>
+</div>

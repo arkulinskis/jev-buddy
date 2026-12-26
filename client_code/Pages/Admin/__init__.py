@@ -4,7 +4,7 @@ from anvil import *
 from ._anvil_designer import AdminTemplate
 from ... import state
 
-TABS = ["overview", "feedback", "users", "jev", "recipes", "demo"]
+TABS = ["overview", "feedback", "users", "jev", "snippets", "recipes", "demo"]
 
 
 class Admin(AdminTemplate):
@@ -17,13 +17,14 @@ class Admin(AdminTemplate):
         self.tab = args[0] if args and args[0] in TABS else "overview"
         self._filter = "new"
         parts = {"overview": self.overview_part, "feedback": self.feedback_part, "users": self.users_part,
-                 "jev": self.jev_part, "recipes": self.recipes_part, "demo": self.demo_part}
+                 "jev": self.jev_part, "snippets": self.snippets_part, "recipes": self.recipes_part, "demo": self.demo_part}
         tabs = {"overview": self.tab_overview, "feedback": self.tab_feedback, "users": self.tab_users,
-                "jev": self.tab_jev, "recipes": self.tab_recipes, "demo": self.tab_demo}
+                "jev": self.tab_jev, "snippets": self.tab_snippets, "recipes": self.tab_recipes, "demo": self.tab_demo}
         for name in TABS:
             parts[name].visible = name == self.tab
             tabs[name].classes["on"] = name == self.tab
         self.feedback_panel.add_event_handler("x-changed", self._feedback_changed)
+        self.snippets_panel.add_event_handler("x-changed", lambda **e: self._snippets())
         self.recipes_panel.add_event_handler("x-changed", lambda **e: self._recipes())
         getattr(self, "_" + self.tab)()
 
@@ -87,6 +88,24 @@ class Admin(AdminTemplate):
     @handle("search_button", "click")
     def search_button_click(self, **event_args):
         self._users(self.search_box.text)
+
+    # ---- snippets: really run the guide's examples, which is the only way to get a "Run on" label
+    def _snippets(self):
+        d = state.call("admin_snippets")
+        self.snippets_panel.items = [dict(i, ready=d["ready"]) for i in d["items"]]
+        done = len([i for i in d["items"] if i["run"]])
+        self.sn_state.text = "%d of %d examples have a real run. %s" % (done, len(d["items"]), (
+            "Runs go to %s and cost a fraction of a cent each." % d["where"]) if d["ready"] else
+            "Save a key or your own server's address in the Jev API tab first. Live runs for visitors can stay off.")
+        self.sn_newest.text = "Newest Jev we know: %s (looked up %s)." % (d["newest"]["name"], d["newest"]["at"])
+
+    @handle("sn_check", "click")
+    def sn_check_click(self, **event_args):
+        r = state.call("admin_check_versions")
+        if r:
+            self._snippets()
+            state.toast("%s is out. Older examples now show \"May be out of date\"." % r["newest"]["name"] if r["is_new"]
+                        else "Nothing newer than %s." % r["newest"]["name"], "ok")
 
     # ---- Jev API
     def _jev(self, s=None):

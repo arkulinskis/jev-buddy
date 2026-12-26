@@ -1,0 +1,18 @@
+<anvil-form layout="Jev_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap nx">
+      <a class="nx-crumb" href="#build">Build</a>
+      <header class="nx-head"><h1>Before you go live</h1>
+        <p>Tick what is true today. Your ticks stay in this browser.</p></header>
+      <div class="nx-bar">
+        <p class="nx-count" aria-live="polite"><b anvil:dom-node="count"></b> <span anvil:dom-node="left"></span></p>
+        <div class="ui-row">
+          <anvil-component type="Button" name="copy_button" prop:text="Copy as a task list" prop:role='["btn", "btn-sm", "ic-copy"]'></anvil-component>
+          <anvil-component type="Button" name="reset_button" prop:text="Clear all" prop:role='["btn", "btn-sm", "btn-ghost", "ic-refresh"]'></anvil-component>
+        </div>
+      </div>
+      <anvil-component type="RepeatingPanel" name="groups" prop:item_template="Jev_Buddy.Items.CheckGroup"></anvil-component>
+      <p class="muted">AI Expert is a free course by the same person who makes Jev Buddy. We link to it where a subject needs more than a page.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -1,0 +1,88 @@
+<anvil-form layout="Jev_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap nx">
+      <a class="nx-crumb" href="#build">Build</a>
+      <header class="nx-head"><h1>Move without breaking what works</h1>
+        <p>Whatever you have now, the safe way is the same: run both, compare on your own examples, then switch one piece at a time.</p></header>
+      <nav class="ui-tabs" aria-label="What you move from">
+        <a href="#migrate/chat" anvil:name="tab_chat">From a chat model</a>
+        <a href="#migrate/rules" anvil:name="tab_rules">From rules</a>
+        <a href="#migrate/version" anvil:name="tab_version">From an older Jev</a>
+        <a href="#migrate/own" anvil:name="tab_own">To your own server</a>
+      </nav>
+
+      <div anvil:name="chat_part">
+        <section class="nx-conv">
+          <div>
+            <h2>Turn your prompt into questions</h2>
+            <p class="muted">Paste a prompt, a JSON schema or a tool definition. It is read in your browser by fixed rules, not by a model.</p>
+            <anvil-component type="TextArea" name="prompt_box" prop:role='["nx-paste", "nx-paste-tall"]'></anvil-component>
+            <div class="ui-row">
+              <anvil-component type="Button" name="convert_button" prop:text="Make questions" prop:role='["btn", "btn-primary", "ic-wand"]'></anvil-component>
+              <anvil-component type="Button" name="sample_prompt" prop:text="Example prompt" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+              <anvil-component type="Button" name="sample_schema" prop:text="Example schema" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component>
+            </div>
+          </div>
+          <div aria-live="polite" anvil:name="conv_out">
+            <h2 anvil:dom-node="conv_title"></h2>
+            <ul class="nx-found" anvil:dom-node="found"></ul>
+            <div anvil:dom-node="left_box"><h3>Left out, on purpose</h3><ul class="nx-left" anvil:dom-node="left"></ul></div>
+            <ul class="nx-notes" anvil:dom-node="notes"></ul>
+            <anvil-component type="Button" name="open_button" prop:text="Finish it in the playground" prop:role='["btn", "btn-primary", "ic-arrow"]'></anvil-component>
+          </div>
+        </section>
+        <ol class="nx-steps">
+          <li><b>List what your code reads.</b> Only the fields your program acts on become questions. Drop the "reasoning" field.</li>
+          <li><b>Pick the type.</b> A label is a choice, yes or no is a noul, a grade is a score. Written text stays with your chat model.</li>
+          <li><b>Move the rules into the options.</b> "Refunds count as billing" belongs in the description of <code>billing</code>, not in a long prompt.</li>
+          <li><b>Add a way out.</b> An <code>other</code> or <code>unclear</code> option. Jev always picks something.</li>
+          <li><b>Delete the parsing.</b> No JSON repair, no "answer only with". Keep the retries for 429 and 5xx, and check that every question has an answer.</li>
+          <li><b>Run both on 200 examples.</b> Compare each with what a person said, not with each other: the old model was wrong sometimes, too.</li>
+          <li><b>Set a threshold,</b> send the unsure ones to a person or to the old model, and switch one question at a time.</li>
+        </ol>
+        <p><a href="#learn/what-is-jev/vs-llm">Jev and chat models compared</a>. <a href="#learn/patterns/cascade">Keep both: Jev first, the chat model for the rest</a>.</p>
+      </div>
+
+      <div anvil:name="rules_part">
+        <ol class="nx-steps">
+          <li><b>Split your rules in two.</b> Exact ones (amounts, dates, sender, country) stay as code. Only the ones that read language are candidates.</li>
+          <li><b>Find the leaks.</b> Take 200 recent cases and mark where the rules were wrong. If that is rare, stop here: <a href="#fit">a rule is enough</a>.</li>
+          <li><b>Write one question per keyword list.</b> The list "refund, money back, chargeback" becomes "Is the customer asking for a refund?", and the odd cases go in the descriptions.</li>
+          <li><b>Run it silently.</b> The rules still decide. Log both answers, the confidence and what a person said.</li>
+          <li><b>Compare after two weeks.</b> Put the log into the <a href="#tools/thresholds/mine">threshold simulator</a> and pick the line that costs least.</li>
+          <li><b>Switch one queue.</b> Rules first, then the model for what no rule caught, then a person for the unsure ones.</li>
+          <li><b>Keep the off switch.</b> One setting that puts the old rules back, tested once before you need it.</li>
+        </ol>
+        <anvil-component type="Jev_Buddy.Components.Rich" name="rules_code"></anvil-component>
+      </div>
+
+      <div anvil:name="version_part">
+        <p class="nx-lead2">A new version answers differently. In one outside test on 3,080 bank messages, 8.6% of the answers changed from Jev 1.14 to 1.16, while accuracy rose from 79.8% to 80.9%.</p>
+        <ol class="nx-steps">
+          <li><b>Write the full version in your code.</b> <code>typesafe/jev-1.16</code> on OpenRouter, <code>jev-1.16.0</code> on TypeSafe. Names with "latest" move when you don't expect it, and they don't point to the same version everywhere.</li>
+          <li><b>Run your labelled examples on both.</b> <code>evaluate.py</code> in the <a href="#starters/python">Python starter</a> does this and shows which answers changed.</li>
+          <li><b>Read the changed ones.</b> Better, worse, or a question that was unclear all along?</li>
+          <li><b>Set the threshold again.</b> A line tuned on the old numbers is not right for the new ones. Load <code>calibration.csv</code> into the <a href="#tools/thresholds/mine">simulator</a>.</li>
+          <li><b>Send a small share first.</b> Say 5% for a day. Log the <code>model</code> field of each reply so you can tell them apart.</li>
+          <li><b>Keep the old name ready.</b> 1.13 and 1.14 stay available, so going back is one line.</li>
+        </ol>
+        <p class="nx-src" anvil:dom-node="version_src"></p>
+        <p><a href="#changes">See what changed since the version you run</a></p>
+      </div>
+
+      <div anvil:name="own_part">
+        <p class="nx-lead2">Open-source servers take the same questions in the same shape. The text never leaves your machine.</p>
+        <ol class="nx-steps">
+          <li><b>Start a server.</b> <a href="#opensource/laya">Laya</a> is two commands. Set a key, even at home.</li>
+          <li><b>Change the address.</b> From OpenRouter's <code>/api/v1/decisions</code> to your server's <code>/v1/systemone</code>. With our starters that is one environment variable.</li>
+          <li><b>Check the question types.</b> Not every server does pictures or long texts. Read its page before you move those.</li>
+          <li><b>Compare on your own examples.</b> These are other models. Expect other answers and other confidence numbers.</li>
+          <li><b>Set the thresholds from scratch.</b> Laya's own page says it is over-confident until you calibrate it.</li>
+          <li><b>Plan for the machine being down.</b> A refused connection is "not decided": send it to a person.</li>
+        </ol>
+        <anvil-component type="Jev_Buddy.Components.Rich" name="own_code"></anvil-component>
+        <p><a href="#opensource">Compare the open-source servers</a></p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -80,7 +80,7 @@ me = call("get_me")
 assert me["name"] == "Ana" and me["is_admin"] is False
 assert ana["last_seen"] is not None
 as_user(bob)
-assert call("get_me")["name"] == "Bob", "a name comes from the email when none is set"
+assert call("get_me")["name"] == "A member", "a name is never built from the email"
 bad(call("update_profile", " x "))
 assert ok(call("update_profile", "  Bob   Stone "))["me"]["name"] == "Bob Stone"
 
@@ -208,7 +208,7 @@ assert call("list_recipes", "mine")["total"] == 0
 # ---------------------------------------------------------------------------------- Jev: status, live runs, admin settings
 as_user(None)
 st = call("jev_status")
-assert st["live"] is False and st["model"] == "typesafe/jev-1.13" and st["signed_in"] is False
+assert st["live"] is False and st["model"] == "typesafe/jev-1.16" and st["signed_in"] is False
 assert denied("run_live", "x", {})
 as_user(ana)
 bad(call("run_live", "Charged twice", GOOD["questions"]), "live is off without a key")
@@ -231,27 +231,27 @@ seen = []
 
 def fake(url, method, data):
     seen.append(data)
-    return {"id": "gen-dec-1", "model": "typesafe/jev-1.13-20260917", "provider": "TypeSafe",
+    return {"id": "gen-dec-1", "model": "typesafe/jev-1.16-20261216", "provider": "TypeSafe",
             "answers": {k: {"type": "noul", "noul": 0.9} for k in data["questions"]},
             "usage": {"input_tokens": 120, "output_tokens": 0, "cost": 0.000005}}
 
 
-H.REPLIES["https://openrouter.ai/api/alpha/decisions"] = fake
+H.REPLIES["https://openrouter.ai/api/v1/decisions"] = fake
 r = ok(call("admin_test_jev"))
 assert r["response"]["answers"]["is_refund"]["noul"] == 0.9
 as_user(ana)
 assert call("jev_status")["live"] is True and call("jev_status")["daily_left"] == 2
 bad(call("run_live", "", GOOD["questions"]), "empty state")
 r = ok(call("run_live", "Charged twice", GOOD["questions"]))
-assert seen[-1]["model"] == "typesafe/jev-1.13" and set(seen[-1]["questions"]) == {"team", "angry", "urgency"}
+assert seen[-1]["model"] == "typesafe/jev-1.16" and set(seen[-1]["questions"]) == {"team", "angry", "urgency"}
 assert r["response"]["usage"]["cost"] == 0.000005
 run = T.jev_runs.search(user=ana)[0]
 assert run["ok"] and run["input_tokens"] == 120
-H.REPLIES["https://openrouter.ai/api/alpha/decisions"] = H.HttpError(402, {"error": {"message": "Insufficient credits"}})
+H.REPLIES["https://openrouter.ai/api/v1/decisions"] = H.HttpError(402, {"error": {"message": "Insufficient credits"}})
 assert "credits" in bad(call("run_live", "Charged twice", GOOD["questions"]))["error"]
 bad(call("run_live", "Charged twice", GOOD["questions"]), "per-person hourly limit (2) reached")
 as_user(bob)
-H.REPLIES["https://openrouter.ai/api/alpha/decisions"] = fake
+H.REPLIES["https://openrouter.ai/api/v1/decisions"] = fake
 bad(call("run_live", "Charged twice", GOOD["questions"]), "daily cap (3) reached")
 as_user(admin)
 sv = call("admin_jev_settings")
@@ -286,7 +286,7 @@ def local(url, method, data):
 
 
 H.REPLIES["https://decide.example.com/v1/systemone"] = local
-H.REPLIES["https://openrouter.ai/api/alpha/decisions"] = H.HttpError(500, {"error": {"message": "must not be called"}})
+H.REPLIES["https://openrouter.ai/api/v1/decisions"] = H.HttpError(500, {"error": {"message": "must not be called"}})
 ok(call("admin_test_jev"))
 assert "model" not in local_seen[-1], "no model sent when the server hosts one"
 last = H.CALLS[-1]
@@ -316,6 +316,65 @@ assert sv["provider"] == "openrouter" and sv["ready"] is True
 ok(call("admin_clear_jev_key"))
 assert call("admin_jev_settings")["has_key"] is False
 
+# ---------------------------------------------------------------------------------- snippets: a "Run on" label needs a real run
+SN = M["Snippets"]
+as_user(None)
+st = call("snippet_status")
+assert st["runs"] == {} and st["newest"]["id"] == "typesafe/jev-1.16" and call("snippet_reply", "first-call") is None
+assert denied("admin_run_snippet", "first-call") and denied("admin_snippets")
+as_user(ana)
+assert denied("admin_run_snippet", "first-call") and denied("admin_forget_snippet", "first-call") and denied("admin_check_versions")
+as_user(admin)
+assert "Nothing to run on" in bad(call("admin_run_snippet", "first-call"))["error"]
+ok(call("admin_save_jev_settings", {"provider": "openrouter", "key": "sk-or-v1-" + "a1" * 20}))
+sent = []
+
+
+def snip(url, method, data):
+    sent.append(data)
+    return {"model": "typesafe/jev-1.16", "answers": {k: {"type": "noul", "noul": 0.97} for k in data["questions"]},
+            "usage": {"input_tokens": 70, "output_tokens": 0, "cost": 0.000003}}
+
+
+H.REPLIES["https://openrouter.ai/api/v1/decisions"] = snip
+ok(call("admin_run_snippet", "first-call"))
+assert sent[-1]["state"] == SN.EXAMPLES["first-call"]["req"]["state"]
+assert "without an answer" in bad(call("admin_run_snippet", "three-questions"))["error"], "a choice answered as a noul is not recorded"
+bad(call("admin_run_snippet", "no-such"))
+H.REPLIES["https://openrouter.ai/api/v1/decisions"] = H.HttpError(402, {"error": {"message": "Insufficient credits"}})
+bad(call("admin_run_snippet", "agent-gate"))
+as_user(None)
+st = call("snippet_status")
+assert list(st["runs"]) == ["first-call"] and st["runs"]["first-call"]["model"] == "typesafe/jev-1.16"
+assert call("snippet_reply", "first-call")["reply"]["answers"]["is_refund"]["noul"] == 0.97
+keep = SN.EXAMPLES["first-call"]["req"]
+SN.EXAMPLES["first-call"]["req"] = dict(keep, state="changed")
+assert call("snippet_status")["runs"] == {}, "a changed example loses its label"
+SN.EXAMPLES["first-call"]["req"] = keep
+as_user(admin)
+H.REPLIES[SN.MODELS_URL] = {"data": [{"id": "typesafe/jev-1.9"}, {"id": "typesafe/jev-1.20"}, {"id": "other/x"}]}
+assert ok(call("admin_check_versions"))["is_new"] is True and call("snippet_status")["newest"]["name"] == "Jev 1.20"
+H.REPLIES[SN.MODELS_URL] = {"data": []}
+bad(call("admin_check_versions"))
+ok(call("admin_forget_snippet", "first-call"))
+assert call("snippet_status")["runs"] == {}
+ok(call("admin_clear_jev_key"))
+
+# ---------------------------------------------------------------------------------- pages for search engines
+AP = M["AnswerPages"]
+page = AP.index_html()
+for slug in AP.ANSWERS:
+    assert "/answers/" + slug in page, slug
+    one = AP.answer_html(AP.ANSWERS[slug])
+    assert '<link rel="canonical" href="https://jevbuddy.yourupskill.com/answers/%s">' % slug in one and one.count("<h1") == 1, slug
+    assert "not made or approved by typesafe" in one.lower() and "<script" not in one.replace('<script type="application/ld+json">', ""), slug
+    assert "https://jevbuddy.yourupskill.com/answers/" + slug in AP.sitemap_xml(), slug
+import xml.etree.ElementTree as ET
+ET.fromstring(AP.sitemap_xml())
+feed = ET.fromstring(AP.rss())
+assert len(feed.findall("./channel/item")) >= 5
+assert json.loads(AP.json_feed())["version"].startswith("https://jsonfeed.org/version/")
+
 # ---------------------------------------------------------------------------------- Privacy & Terms
 if "legal_server" in M:
     as_user(ana)
@@ -326,7 +385,8 @@ if "legal_server" in M:
 
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
-PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "list_recipes", "get_recipe", "jev_status", "legal_state", "legal_accept"}
+PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "list_recipes", "get_recipe", "jev_status", "legal_state", "legal_accept",
+          "snippet_status", "snippet_reply"}  # what was run on which model: no personal data, no text of visitors
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

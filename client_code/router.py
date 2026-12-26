@@ -8,6 +8,7 @@ Links in templates are plain <a href="#learn">; code calls router.go("recipes", 
 New page: add it to PAGES, to _form() and (if it belongs in the menu) to NAV.
 Same addresses as the JavaScript version (#learn/<chapter>, #examples/<slug>, #playground/recipe/<id>,
 #recipes/mine, #recipes/<id>, #opensource/<section>, #tools/cost/<volume>/<tokens>/<questions>, #admin/<tab>).
+"Build" (#build) is the index of the pages in UNDER_BUILD.
 """
 import anvil
 import anvil.js
@@ -18,6 +19,15 @@ from . import state
 PAGES = {
     "landing": (None, "The developer guide to Jev"),
     "learn": (None, "Guide"),
+    "build": (None, "Build with Jev"),
+    "fit": (None, "Should I use Jev?"),
+    "run": (None, "Try the code"),
+    "errors": (None, "Jev error lookup"),
+    "starters": (None, "Starter projects"),
+    "migrate": (None, "Move to Jev"),
+    "changes": (None, "What changed"),
+    "checklist": (None, "Production checklist"),
+    "answers": (None, "Common questions about Jev"),
     "examples": (None, "Use cases"),
     "playground": (None, "Playground"),
     "recipes": (None, "Recipes"),
@@ -27,8 +37,9 @@ PAGES = {
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
 }
-NAV = [("learn", "Guide", "book"), ("examples", "Use cases", "grid"), ("playground", "Playground", "play"),
+NAV = [("learn", "Guide", "book"), ("build", "Build", "layers"), ("examples", "Use cases", "grid"), ("playground", "Playground", "play"),
        ("recipes", "Recipes", "users"), ("opensource", "Open source", "unlock"), ("tools", "Tools", "calc")]
+UNDER_BUILD = ("fit", "run", "errors", "starters", "migrate", "changes", "checklist", "answers")  # light up "Build" in the menu
 HOME = "learn"          # first page after signing in
 APP_NAME = "Jev Buddy"
 _r: dict = {"after": "", "listening": False, "page": None}
@@ -42,6 +53,33 @@ def _form(name):
     if name == "learn":
         from .Pages.Learn import Learn
         return Learn
+    if name == "build":
+        from .Pages.Build import Build
+        return Build
+    if name == "fit":
+        from .Pages.Fit import Fit
+        return Fit
+    if name == "run":
+        from .Pages.Run import Run
+        return Run
+    if name == "errors":
+        from .Pages.Errors import Errors
+        return Errors
+    if name == "starters":
+        from .Pages.Starters import Starters
+        return Starters
+    if name == "migrate":
+        from .Pages.Migrate import Migrate
+        return Migrate
+    if name == "changes":
+        from .Pages.Changes import Changes
+        return Changes
+    if name == "checklist":
+        from .Pages.Checklist import Checklist
+        return Checklist
+    if name == "answers":
+        from .Pages.Answers import Answers
+        return Answers
     if name == "examples":
         from .Pages.Examples import Examples
         return Examples

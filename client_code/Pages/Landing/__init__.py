@@ -26,6 +26,7 @@ class Landing(LandingTemplate):
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        self.gate.start_sample()
         me = state.me()
         self.join_link.visible = not me
         if me:

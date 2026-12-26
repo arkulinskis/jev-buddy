@@ -14,9 +14,9 @@ import re
 
 from anvil.js import window
 
-PRICE_PER_M = 0.042   # USD per million input tokens on OpenRouter, Oct 2026 (output tokens are free); also in jb.js
-MODEL = "typesafe/jev-1.13"
-ENDPOINT = "https://openrouter.ai/api/alpha/decisions"
+PRICE_PER_M = 0.042   # USD per million input tokens, standard price (checked 26 Dec 2026, output is free); also in jb.js
+MODEL = "typesafe/jev-1.16"
+ENDPOINT = "https://openrouter.ai/api/v1/decisions"
 NAME_RE = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
 LABEL_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_ \-]{0,39}$")
 _cache: dict = {}
@@ -313,3 +313,38 @@ def unpack(code):
 def search(query, limit=12):
     """Search palette hits: [{kind, title, snippet (HTML), go, icon}] (JB.search in jb-content.js)."""
     return json.loads(str(J().search(query or "", limit)))
+
+
+# ---------------------------------------------------------------- the knowledge base (theme/assets/jb-kb.js, window.JB.KB)
+def kb(key):
+    """One table of the knowledge base: ERRORS, CHANGES, ANSWERS, TOPICS, CHECKLIST, RUNS, VERSIONS, SRC, CHECKS."""
+    if "kb_" + key not in _cache:
+        _cache["kb_" + key] = to_py(getattr(J().KB, key))
+    return _cache["kb_" + key]
+
+
+def sources(keys):
+    """'Source: TypeSafe: Models, read on 26 December 2026' as links (HTML)."""
+    out = []
+    for k in keys:
+        title, url, read = kb("SRC")[k]
+        out.append('<a href="%s" target="_blank" rel="noopener">%s</a> (read %s)' % (esc(url), esc(title), J().day(read)))
+    return ("Source: " if len(out) == 1 else "Sources: ") + ", ".join(out) if out else ""
+
+
+def day(iso):
+    return str(J().day(iso))
+
+
+def important_change():
+    """The newest change that can affect somebody's code and that this browser hasn't seen on #changes, or None."""
+    seen = store_get("changes_seen", None)
+    if not isinstance(seen, list):
+        mark_changes()  # a first visit: nothing "changed" for this person yet
+        return None
+    hits = [c for c in kb("CHANGES") if c["matters"] and c["id"] not in seen]
+    return hits[0] if hits else None
+
+
+def mark_changes():
+    store_set("changes_seen", [c["id"] for c in kb("CHANGES")])

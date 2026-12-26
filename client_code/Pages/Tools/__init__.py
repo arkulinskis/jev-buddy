@@ -6,9 +6,10 @@ import anvil.media
 from anvil.js import window
 
 from ._anvil_designer import ToolsTemplate
-from ... import calib, jb, router, state
+from ... import budget, calib, jb, router, state
 
-TABS = ["cost", "confidence", "thresholds"]
+TABS = ["cost", "budget", "confidence", "thresholds"]
+BUDGET_DEFAULT = {"day": 5000, "tokens": 250, "cap": 1, "once": 20, "loop": 50}
 COST_DEFAULT = {"volume": 100000, "tokens": 250, "questions": 3, "llmIn": 0.10, "llmOut": 0.50, "outPerQ": 40, "overhead": 120, "retry": 3}
 THR_DEFAULT = {"auto": 0.8, "floor": 0.5, "errCost": 25, "reviewCost": 1.5}
 
@@ -35,23 +36,9 @@ def norm(rows):
     return [x[1] * 1.0 / t for x in rows]
 
 
-def synthetic():
-    """600 decisions: confidence skews high, and correctness rises with confidence (as calibration intends).
-    The same seeded generator as the JavaScript version, so the numbers match."""
-    seed, data = [7], []  # a list cell: the browser's Python has no nonlocal
-
-    def rnd():
-        seed[0] = (seed[0] * 16807) % 2147483647
-        return (seed[0] - 1) / 2147483646.0
-
-    for _ in range(600):
-        c = min(0.999, rnd() ** 0.45)
-        data.append((r3(c), rnd() < 0.3 + 0.69 * c))  # 3 decimals, as the sample CSV writes them
-    return data
-
-
 class Tools(ToolsTemplate):
     """#tools/cost[/volume/tokens/questions]: Jev's monthly cost against an LLM returning JSON (store 'cost').
+    #tools/budget: a daily cap, the alarms, and the code that keeps to it under parallel requests (store 'budget').
     #tools/confidence: how confidence is computed for choice, score and noul (TypeSafe's formulas, JB.conf*).
     #tools/thresholds[/mine]: the threshold simulator on 600 synthetic decisions (store 'thr'), or on the visitor's own
     labelled rows ("My data": pasted or picked CSV -> calib.py -> reliability chart, ECE, Brier, cheapest thresholds).
@@ -61,11 +48,11 @@ class Tools(ToolsTemplate):
         super().__init__(**properties)
         self.args = list(args)
         self.tab = args[0] if args and args[0] in TABS else "cost"
-        for t, part, link in (("cost", self.cost_part, self.tab_cost), ("confidence", self.conf_part, self.tab_confidence),
+        for t, part, link in (("cost", self.cost_part, self.tab_cost), ("budget", self.budget_part, self.tab_budget), ("confidence", self.conf_part, self.tab_confidence),
                               ("thresholds", self.thr_part, self.tab_thresholds)):
             part.visible = t == self.tab
             link.classes["on"] = t == self.tab
-        {"cost": self._cost_setup, "confidence": self._conf_setup, "thresholds": self._thr_setup}[self.tab]()
+        {"cost": self._cost_setup, "budget": self._budget_setup, "confidence": self._conf_setup, "thresholds": self._thr_setup}[self.tab]()
 
     # ================================================================ cost
     COST_BOXES = [("volume", "c_volume"), ("tokens", "c_tokens"), ("questions", "c_questions"), ("llmIn", "c_llm_in"),
@@ -109,12 +96,65 @@ class Tools(ToolsTemplate):
         n = jb.n
         self.cost_table.content = jb.table(["Per call", "Jev", "LLM"], [
             ["Input tokens", n(v["tokens"]), n(v["tokens"] + v["overhead"])],
-            ["Output tokens", "0", n(v["questions"] * v["outPerQ"])],
+            ["Output tokens", "free", n(v["questions"] * v["outPerQ"])],
             ["Cost", jb.money(jev_call), jb.money(llm_call)],
             ["Median latency", "≈ 0.21 s", "usually 0.5 s or more"],
             ["Parsing and retries", "none", n(v["retry"]) + "% retried"]])
         self.cost_note.text = ("Jev bills only input tokens. Estimates, not quotes: your provider's price page wins. "
                                "1 million decisions with these settings cost %s on Jev." % jb.money(jev_call * 1e6))
+
+    # ================================================================ budget
+    def _budget_setup(self):
+        v = dict(BUDGET_DEFAULT)
+        v.update(jb.store_get("budget", {}) or {})
+        self.b_boxes = {"day": self.b_day, "tokens": self.b_tokens, "cap": self.b_cap, "once": self.b_once, "loop": self.b_loop}
+        for key, box in self.b_boxes.items():
+            jb.loose(box).text = v[key]
+            state.set_control_attr(box, "min", 0)
+            box.add_event_handler("change", self._budget_calc)
+        state.set_control_attr(self.b_cap, "step", 0.5)
+        files = {}
+        for s in jb.to_py(window.JB.STARTERS):
+            for f in s["files"]:
+                files[f["name"]] = f["code"]
+        stamp = {"at": jb.kb("CHECKS")["starter"]["at"]}
+        self.b_code.content = jb.code([{"label": "budget.py", "key": "python", "lang": "python", "code": files["budget.py"], "stamp": stamp},
+                                       {"label": "budget.mjs", "key": "ts", "lang": "js", "code": files["budget.mjs"], "stamp": stamp}])
+        self.dom_nodes["b_src"].innerHTML = jb.sources(["orlim", "orspend"])
+        self._budget_calc()
+
+    def _budget_calc(self, **event_args):
+        v = {k: number(b) for k, b in self.b_boxes.items()}
+        jb.store_set("budget", v)
+        p = budget.plan(v["day"], v["tokens"], v["cap"], v["once"], v["loop"], jb.PRICE_PER_M)
+        self.plan = p
+        d = self.dom_nodes
+        if not v["cap"]:
+            say = "Without a cap, a loop of %s a second would cost %s a day." % (jb.n(v["loop"]), jb.money(p["runaway_day"]))
+        elif p["fits"]:
+            say = "A normal day costs %s. The cap stops at %s calls, so a loop that goes wrong costs %s at most instead of %s a day." % (
+                jb.money(p["day"]), jb.thousands(p["allowed"]), jb.money(v["cap"]), jb.money(p["runaway_day"]))
+        else:
+            say = "This cap is too low: a normal day costs %s, so you would stop after %s of %s calls." % (
+                jb.money(p["day"]), jb.thousands(p["allowed"]), jb.thousands(v["day"]))
+        d["b_say"].textContent = say
+        used = p["used"] if v["cap"] else 1
+        d["b_fill"].style.width = "%.1f%%" % min(100, used * 100)
+        d["b_meter"].classList.toggle("over", not p["fits"])
+        note = "A normal day uses %s of the cap. The marks are the alarms at 50%% and 80%%." % jb.pct(used) if v["cap"] else "No cap set."
+        d["b_meter_t"].textContent = note
+        d["b_meter"].setAttribute("aria-label", note)
+        self.b_suggest.visible = p["suggest"] > 0 and p["suggest"] != v["cap"]
+        self.b_suggest.text = "Use %s: twice a normal day, rounded up" % jb.money(p["suggest"])
+        rows = [["Alarm at %d%%" % pc if pc < 100 else "Stop at 100%", jb.money(usd), jb.thousands(calls) + " calls"] for pc, usd, calls in p["alarms"]]
+        rows.append(["The loop hits the cap after", budget.duration(p["runaway_stop_s"]) if v["loop"] and v["cap"] else "never", ""])
+        rows.append(["A cap that only reads the bill could go over by", jb.money(p["over"]), "%s running requests" % jb.thousands(v["once"])])
+        self.b_table.content = jb.table(["", "Money or time", "Which is"], rows)
+
+    @handle("b_suggest", "click")
+    def b_suggest_click(self, **event_args):
+        self.b_cap.text = self.plan["suggest"]
+        self._budget_calc()
 
     # ================================================================ confidence
     def _conf_setup(self):
@@ -223,7 +263,7 @@ class Tools(ToolsTemplate):
     # Two data sources: the 600-decision sample, or "My data" (rows pasted or picked as CSV, parsed by calib.py).
     # The rows live only in this page (self.mine): never in store 'thr', never sent to the server.
     def _thr_setup(self):
-        self.sample = synthetic()
+        self.sample = calib.synthetic()
         self.mine: list = []
         self.mine_info: dict = {}
         self.src = "mine" if len(self.args) > 1 and self.args[1] == "mine" else "sample"
@@ -255,7 +295,7 @@ class Tools(ToolsTemplate):
         rows = self.mine if mine and self.mine else self.sample
         self.data = rows
         self.prep = calib.prefix(rows)
-        self.hist = self._bins(rows)
+        self.gate.load(rows, *[float(self.dom_nodes[k].value) for k in ("r_auto", "r_floor")])
         if mine and self.mine:
             info = self.mine_info
             skipped = info.get("skipped") or 0
@@ -294,10 +334,9 @@ class Tools(ToolsTemplate):
         self.o_floor.text = "%.2f" % v["floor"]
         p = self.prep
         total = float(p["n"])
-        ak, fk = calib.step(v["auto"]), calib.step(v["floor"])
-        auto, wrong = p["ge"][ak], p["wrong_ge"][ak]
-        conf = p["ge"][fk] - auto
-        human = p["n"] - p["ge"][fk]
+        s = calib.sim(p, v["auto"], v["floor"])
+        ak, fk, auto, wrong, conf, human = s["ak"], s["fk"], s["auto"], s["wrong"], s["confirm"], s["human"]
+        self.gate.lines(v["auto"], v["floor"])
         acc = 1 - wrong * 1.0 / auto if auto else 0
 
         def per10k(n):
@@ -307,7 +346,6 @@ class Tools(ToolsTemplate):
         self.k_auto.text = jb.pct(auto / total)
         self.k_acc.text = "%.1f%%" % (acc * 100) if auto else "–"
         self.k_wrong.text = str(per10k(wrong))
-        self.thr_chart.content = self._histogram(v)
         self.thr_table.content = jb.table(["Route", "Share", "Per 10k decisions"], [
             ['<span class="jb-conf hi">Automatic</span>', jb.pct(auto / total), per10k(auto)],
             ['<span class="jb-conf mid">Confirm</span>', jb.pct(conf / total), per10k(conf)],
@@ -397,33 +435,3 @@ class Tools(ToolsTemplate):
         self.c_words.text = calib.ece_words(st["ece"]) + " (A rule of thumb used here, not a standard.)"
         self.calib_chart.content = jb.reliability(st["bins"], "Reliability chart. " + calib.verdict(st)
                                                   + " ECE %.3f." % st["ece"])
-
-    def _bins(self, rows):
-        bins = 20
-        hist = [[0, 0] for _ in range(bins)]
-        for c, ok in rows:
-            hist[min(bins - 1, int(math.floor(c * bins)))][0 if ok else 1] += 1
-        return hist
-
-    def _histogram(self, v):
-        """The confidence histogram (right / wrong per bin) with the two threshold lines, as SVG."""
-        hist, W, H, pad = self.hist, 600, 190, 24
-        bins = len(hist)
-        bw = (W - pad * 2) / float(bins)
-        mx = max(h[0] + h[1] for h in hist) or 1
-        parts = []
-        for k, (ok, bad) in enumerate(hist):
-            x = pad + k * bw
-            h_ok, h_bad, y0 = ok * 1.0 / mx * (H - 40), bad * 1.0 / mx * (H - 40), H - 22
-            parts.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="2" fill="var(--c-brand)" opacity=".75"/>' % (x + 2, y0 - h_ok, bw - 4, h_ok))
-            parts.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" rx="2" fill="var(--c-bad)" opacity=".85"/>' % (x + 2, y0 - h_ok - h_bad, bw - 4, h_bad))
-
-        def line(t, color, label):
-            x = pad + t * (W - pad * 2)
-            return ('<line x1="%.2f" x2="%.2f" y1="10" y2="%d" stroke="%s" stroke-width="2" stroke-dasharray="4 3"/>'
-                    '<text x="%.2f" y="20" font-size="11" fill="%s" font-family="JetBrains Mono, monospace">%s</text>' % (x, x, H - 22, color, x + 4, color, label))
-
-        axis = "".join('<text x="%.2f" y="%d" font-size="11" text-anchor="middle" fill="var(--c-faint)" font-family="JetBrains Mono, monospace">%s</text>'
-                       % (pad + t * (W - pad * 2), H - 6, jb.n(t)) for t in (0, 0.25, 0.5, 0.75, 1))
-        return ('<div class="tl-chart"><svg viewBox="0 0 %d %d" role="img" aria-label="Confidence histogram">' % (W, H) + "".join(parts)
-                + line(v["floor"], "var(--c-warn)", "confirm") + line(v["auto"], "var(--c-good)", "auto") + axis + "</svg></div>")

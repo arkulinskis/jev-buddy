@@ -1,0 +1,21 @@
+<anvil-form layout="Jev_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap nx">
+      <a class="nx-crumb" href="#build" anvil:dom-node="crumb">Build</a>
+      <div anvil:name="list_part">
+        <header class="nx-head"><h1>Common questions about Jev</h1>
+          <p>Short answers first. Every one names its source and the day we read it.</p></header>
+        <div class="nx-topics" anvil:dom-node="topics"></div>
+      </div>
+      <article class="nx-ans" anvil:name="one_part">
+        <h1 anvil:dom-node="q"></h1>
+        <p class="nx-short" anvil:dom-node="short"></p>
+        <anvil-component type="Jev_Buddy.Components.Rich" name="body"></anvil-component>
+        <h2>Go on</h2>
+        <anvil-component type="RepeatingPanel" name="see" prop:item_template="Jev_Buddy.Items.LinkRow" prop:role='["nx-links"]'></anvil-component>
+        <p class="nx-src" anvil:dom-node="src"></p>
+        <p class="nx-src">This answer has its own page to link to: <a anvil:dom-node="page" href="/answers"></a></p>
+      </article>
+    </div>
+  </anvil-block>
+</anvil-form>

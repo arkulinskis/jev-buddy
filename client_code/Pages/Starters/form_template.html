@@ -1,0 +1,39 @@
+<anvil-form layout="Jev_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap nx">
+      <a class="nx-crumb" href="#build">Build</a>
+      <header class="nx-head"><h1>Starter projects</h1>
+        <p>Small, complete projects you can copy. Retries that stop, a daily cap, a person for the unsure ones, and a test on your own examples.</p></header>
+      <div class="nx-side">
+        <nav aria-label="Starters"><anvil-component type="RepeatingPanel" name="list" prop:item_template="Jev_Buddy.Items.IndexRow"></anvil-component></nav>
+        <div class="nx-body">
+          <h2 anvil:dom-node="name"></h2>
+          <p anvil:dom-node="blurb"></p>
+          <div anvil:name="files_part">
+            <div class="ui-row"><a class="ui-btn primary" anvil:dom-node="zip" download><i class="ic ic-download"></i>Download the folder</a>
+              <span class="muted small" anvil:dom-node="zip_note"></span></div>
+            <anvil-component type="Jev_Buddy.Components.Rich" name="files"></anvil-component>
+            <dl class="nx-dl">
+              <dt>Works with your own server</dt><dd>Set <code>DECISIONS_URL</code> to an open-source server and the text stays on your machine. <a href="#opensource/laya">Start one</a>.</dd>
+              <dt>How it was tested</dt><dd>The code ran on 26 December 2026 against a local stand-in server that plays good answers, refusals, timeouts and the errors 400, 402, 429, 500, 502 and 529. It has not been run against the real Jev by us.</dd>
+              <dt>The key</dt><dd>It comes from an environment variable, never from the code. Keep <code>.env</code> out of Git.</dd>
+            </dl>
+          </div>
+          <div anvil:name="n8n_part">
+            <ol class="nx-steps">
+              <li><b>Install the node.</b> In n8n 2.40 or newer, add the verified community node "TypeSafe AI".</li>
+              <li><b>Add the key.</b> Create a credential with your TypeSafe key. Don't paste the key into a node's text field.</li>
+              <li><b>Ask the question.</b> Choose the operation Evaluate, map the message to the state, and add your questions. Pick the model by its full ID, <code>jev-1.16.0</code>, not "latest".</li>
+              <li><b>Give it three ways out.</b> After it, use If nodes: sure of yes, sure of no, and everything between to a person. The answer is in <code>{{ $json.answers.is_refund.noul }}</code> or <code>{{ $json.answers.team.choice }}</code>.</li>
+              <li><b>Plan for the failure.</b> Send the node's error output to the same person. A failed check is not a "no".</li>
+              <li><b>Keep the text at home, if you must.</b> Use n8n's HTTP Request node and post the body below to your own server's <code>/v1/systemone</code>.</li>
+            </ol>
+            <anvil-component type="Jev_Buddy.Components.Rich" name="n8n_code"></anvil-component>
+            <p class="nx-src" anvil:dom-node="n8n_src"></p>
+            <p class="muted">These are steps, not a workflow file: we haven't run this one.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

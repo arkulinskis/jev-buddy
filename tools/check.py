@@ -9,7 +9,9 @@
   2. node --check on the JavaScript engines in theme/assets.
   3. Asset hashes in anvil.yaml are current (tools/assets.py).
   4. Server tests (tools/testing/test_server.py, strict Anvil mock).
-  5. The design check (APP_MAKER/tools/design_check.py): printed as a note, never fails the run.
+  5. The knowledge base (theme/assets/jb-kb.js) and its copies agree; the pages' pure Python; the starter projects
+     against a local stand-in server.
+  6. The design check (APP_MAKER/tools/design_check.py): printed as a note, never fails the run.
 The CLI: APP_MAKER/vendor/anvil-cli (found automatically), `anvil` on PATH, or ANVIL_CLI=<path>.
 """
 import os
@@ -87,6 +89,12 @@ def main():
     r = run([sys.executable, str(ROOT / "tools" / "testing" / "test_server.py")], timeout=600)
     step("server tests: " + (r.stdout.strip().splitlines() or ["?"])[-1], r.returncode == 0 and "ALL OK" in r.stdout,
          (r.stdout + r.stderr)[-3000:])
+    r = run([sys.executable, str(ROOT / "tools" / "build_kb.py"), "--check"])
+    step("knowledge base copies are current (else run tools/build_kb.py)", r.returncode == 0, r.stdout + r.stderr)
+    r = run([sys.executable, str(ROOT / "tools" / "testing" / "test_client_logic.py")])
+    step("client logic: " + (r.stdout.strip().splitlines() or ["?"])[0], r.returncode == 0, r.stdout + r.stderr)
+    r = run([sys.executable, str(ROOT / "tools" / "testing" / "test_starters.py")], timeout=600)
+    step("starter projects: " + (r.stdout.strip().splitlines() or ["?"])[-1], r.returncode == 0, (r.stdout + r.stderr)[-3000:])
     design = pathlib.Path(r"C:\Users\arkvi\Documents\CLAUDE\APP_MAKER\tools\design_check.py")
     if design.exists():  # the design kit's source scan (APP_MAKER/design/README.md): reported, never fails the run
         r = run([sys.executable, "-I", str(design), str(ROOT), "--summary"])

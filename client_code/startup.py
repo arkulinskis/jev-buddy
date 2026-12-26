@@ -1,5 +1,7 @@
 """The app starts here (anvil.yaml: startup module). One server call to learn who is signed in (Anvil's loading
 spinner shows meanwhile), the Privacy & Terms kit, then the page for the address in the browser bar."""
+import json
+
 import anvil.server
 from anvil.js import window
 
@@ -16,3 +18,6 @@ state.set_me(anvil.server.call("get_me"))
 if state.me():
     legal.refresh_soon()
 router.start()
+_runs = state.call_quiet("snippet_status")  # when examples were really run; the labels under code fill in
+if _runs:
+    window.JB.setStatus(json.dumps(_runs))

@@ -186,7 +186,7 @@ class Playground(PlaygroundTemplate):
             self.out.content = jb.code({"lang": "json", "label": "POST " + jb.ENDPOINT.replace("https://", ""), "code": jb.req_json(req)})
             return
         if self.tab == "code":
-            self.out.content = jb.code(jb.gen_blocks(req))
+            self.out.content = ('<p><a href="#run/draft">Edit this as code and run it here</a></p>' if not probs else "") + jb.code(jb.gen_blocks(req))
             return
         if self.last_err:
             self.out.content = ""

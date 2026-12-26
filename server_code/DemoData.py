@@ -7,6 +7,7 @@ recipes, which would otherwise point at nothing). All people and companies are f
 """
 import datetime as dt
 
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
@@ -106,10 +107,17 @@ def state():
     return C.get_setting("demo", "never")  # "never" | "loaded" | "removed"
 
 
+@tables.in_transaction
+def _first_load():
+    """Checked again inside a transaction: two first visitors at once must not load the demo twice."""
+    if state() == "never":
+        load()
+
+
 def ensure_loaded():
     """Call from the app's main data callables: loads the demo once, unless an admin removed it."""
     if state() == "never":
-        load()
+        _first_load()
 
 
 def load():

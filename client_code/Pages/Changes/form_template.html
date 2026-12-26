@@ -1,0 +1,30 @@
+<anvil-form layout="Jev_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap nx">
+      <a class="nx-crumb" href="#build">Build</a>
+      <header class="nx-head"><h1>What changed</h1>
+        <p>Only things that touch your code, your costs or your answers, with what to do about them. Each one links to its source.</p></header>
+      <nav class="ui-tabs" aria-label="What changed">
+        <a href="#changes" anvil:name="tab_log">Changes</a>
+        <a href="#changes/checks" anvil:name="tab_checks">When each page was checked</a>
+      </nav>
+      <div anvil:name="log_part">
+        <div class="nx-bar">
+          <div class="ui-seg" role="group" aria-label="Which changes">
+            <button type="button" anvil:name="f_matter" anvil:on-dom:click="self.matter_click">Can affect you</button>
+            <button type="button" anvil:name="f_all" anvil:on-dom:click="self.all_click">Everything</button>
+          </div>
+          <label class="nx-inline">You run <anvil-component type="DropDown" name="version_box"></anvil-component></label>
+          <span class="nx-feeds">Follow: <a href="/changes.xml" anvil:dom-node="rss">RSS</a> <a href="/changes.json" anvil:dom-node="jsonf">JSON</a></span>
+        </div>
+        <p class="nx-answer" anvil:dom-node="advice"></p>
+        <anvil-component type="RepeatingPanel" name="rows" prop:item_template="Jev_Buddy.Items.ChangeRow"></anvil-component>
+        <p class="muted">We send no emails. The feed only gets an entry when something here changes.</p>
+      </div>
+      <div anvil:name="checks_part">
+        <p class="nx-lead2">"Checked" means a person or a script read the official page on that day. "Run" means the example was really sent to a model and its answer was recorded. Nothing gets the second label by itself.</p>
+        <anvil-component type="Jev_Buddy.Components.Rich" name="checks"></anvil-component>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

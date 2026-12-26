@@ -7,6 +7,7 @@
         <a href="#admin/feedback" anvil:name="tab_feedback"><i class="ic ic-inbox"></i>Feedback</a>
         <a href="#admin/users" anvil:name="tab_users"><i class="ic ic-users"></i>Users</a>
         <a href="#admin/jev" anvil:name="tab_jev"><i class="ic ic-bolt"></i>Jev API</a>
+        <a href="#admin/snippets" anvil:name="tab_snippets"><i class="ic ic-play"></i>Snippets</a>
         <a href="#admin/recipes" anvil:name="tab_recipes"><i class="ic ic-save"></i>Recipes</a>
         <a href="#admin/demo" anvil:name="tab_demo"><i class="ic ic-database"></i>Demo data</a>
       </nav>
@@ -109,6 +110,14 @@
             <p class="muted small ad-usage-note">We log the size, cost, speed and errors of each run, never the text people send.</p>
           </div>
         </div>
+      </div>
+
+      <div anvil:name="snippets_part">
+        <p class="muted ad-rc-note">Run an example for real and the guide shows "Run on (version), (date)" under it, with the recorded answer. Without a run it says "Not run by us yet". Only the example's own text is sent.</p>
+        <p><anvil-component type="Label" name="sn_state" prop:role='["strong"]'></anvil-component></p>
+        <div class="ui-row ad-rc-note"><anvil-component type="Label" name="sn_newest" prop:role='["fine-print"]'></anvil-component>
+          <anvil-component type="Button" name="sn_check" prop:text="Look for a newer version" prop:role='["btn", "btn-sm", "ic-refresh"]'></anvil-component></div>
+        <anvil-component type="RepeatingPanel" name="snippets_panel" prop:item_template="Jev_Buddy.Items.SnippetRow"></anvil-component>
       </div>
 
       <div anvil:name="recipes_part">

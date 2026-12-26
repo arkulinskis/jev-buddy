@@ -64,7 +64,7 @@ class Examples(ExamplesTemplate):
         self.request_code.content = jb.all_code(req)
         self.answers.content = '<div class="ex-ans">' + "".join(jb.answer_card(k, a) for k, a in ex["answers"].items()) + "</div>"
         cost = float("%.2g" % (ex["tokens"] * jb.PRICE_PER_M / 1e6))
-        resp = {"id": "gen-dec-…", "model": "typesafe/jev-1.13-20260917", "provider": "TypeSafe", "answers": ex["answers"],
+        resp = {"id": "gen-dec-…", "model": "typesafe/jev-1.16-20261216", "provider": "TypeSafe", "answers": ex["answers"],
                 "usage": {"input_tokens": ex["tokens"], "output_tokens": 0, "cost": cost}}
         self.raw.content = jb.code({"lang": "json", "label": "response.json", "code": jb.pretty(resp)})
         self.logic.content = jb.code({"lang": "python", "label": ex["slug"].replace("-", "_") + ".py", "code": ex["logic"]})

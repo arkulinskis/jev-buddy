@@ -1,0 +1,18 @@
+<anvil-form layout="Jev_Buddy.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap nx">
+      <header class="nx-head"><h1>Build it, then keep it running</h1>
+        <p>From "is this the right tool?" to "why did it break?". Everything here works without a key and without an account.</p></header>
+      <a class="nx-notice" href="#changes" anvil:name="notice"><b>Changed since your last visit:</b> <span anvil:dom-node="notice_text"></span></a>
+      <div class="nx-hub">
+        <h2>Before you start</h2>
+        <anvil-component type="RepeatingPanel" name="before" prop:item_template="Jev_Buddy.Items.IndexRow"></anvil-component>
+        <h2>While you build</h2>
+        <anvil-component type="RepeatingPanel" name="during" prop:item_template="Jev_Buddy.Items.IndexRow"></anvil-component>
+        <h2>When it runs</h2>
+        <anvil-component type="RepeatingPanel" name="after" prop:item_template="Jev_Buddy.Items.IndexRow"></anvil-component>
+      </div>
+      <p class="muted nx-indep">Jev Buddy is an independent guide. It is not made or approved by TypeSafe or OpenRouter.</p>
+    </div>
+  </anvil-block>
+</anvil-form>
