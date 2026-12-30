@@ -17,6 +17,8 @@ window.JB_TOAST = state.toast  # the JavaScript engine (jb.js: "Copied to the cl
 state.set_me(anvil.server.call("get_me"))
 if state.me():
     legal.refresh_soon()
+from . import lifetime  # one-time unlock: free until the App Secret stripe_secret_key is set
+lifetime.handle_return()
 router.start()
 _runs = state.call_quiet("snippet_status")  # when examples were really run; the labels under code fill in
 if _runs:
