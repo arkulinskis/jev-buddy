@@ -34,6 +34,7 @@ PAGES = {
     "opensource": (None, "Open-source alternatives to Jev"),
     "tools": (None, "Tools"),
     "auth": ("guest", "Sign in"),
+    "principles": (None, "First principles"),
     "audio": (None, "Listen to the course"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
@@ -99,6 +100,9 @@ def _form(name):
     if name == "auth":
         from .Pages.Auth import Auth
         return Auth
+    if name == "principles":
+        from .Pages.Principles import Principles
+        return Principles
     if name == "audio":
         from .Pages.Audio import Audio
         return Audio

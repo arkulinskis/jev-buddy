@@ -14,7 +14,7 @@ FREE = [
     "The playground, with its daily live runs",
     "One recorded chapter to try",
 ]
-PAID = ["15 recordings: the course read aloud, 33 minutes"]
+PAID = ["38 recordings: the course read aloud, 52 minutes"]
 PRICE = 5
 CAPS = {}
 FREE_CAPS = {}

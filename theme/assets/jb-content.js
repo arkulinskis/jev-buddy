@@ -55,7 +55,7 @@
             ['What comes back', 'Text that should be JSON', 'Typed answers with probabilities'],
             ['Failure mode', 'Invalid JSON, made-up labels, retries', 'Always one of your options'],
             ['How sure is it?', 'You ask it to say (unreliable)', 'A probability distribution, trained to be calibrated'],
-            ['Price (Dec 2026)', 'Input + output tokens', '$0.042 per million input tokens; output is free. Jev 1.16 costs $0.021 until 31 December 2026 (UTC)'],
+            ['Price (Dec 2026)', 'Input + output tokens', '$0.042 per million input tokens; output is free. Jev 1.16 cost $0.021 until 31 December 2026 (UTC)'],
             ['Speed', 'Often a second or more', 'About 0.21 s median, 0.34 s p95 (OpenRouter, Oct 2026)'],
             ['Explains itself', 'Yes', 'No: it only decides'],
             ['Best at', 'Writing, reasoning, tools, planning', 'Fast judgements at high volume']]) +
@@ -361,7 +361,7 @@
           ['https://huggingface.co/convaiinnovations/laya', 'Laya model card (checked 5 Nov 2026)', 'The open-source alternative used in the self-hosting chapter. More sources on the Open source page.']];
         return '<p class="lead">Jev Buddy is an independent guide. Every fact here comes from the pages below; prices, limits and endpoints can change, so check them before you ship.</p>' +
           '<div class="lr-src">' + S.map(function (s) { return '<a href="' + s[0] + '" target="_blank" rel="noopener"><b>' + esc(s[1]) + '</b> ' + UI.icon('external') + '<span>' + esc(s[2]) + '</span><code>' + esc(s[0].replace('https://', '')) + '</code></a>'; }).join('') + '</div>' +
-          co('Prices were checked on 26 December 2026 ($0.042 per million input tokens, output free; Jev 1.16 costs $0.021 until 31 December 2026 UTC). Latency figures are as reported in October 2026 (0.21 s median). Sample outputs in this guide are illustrative, in the exact shape Jev returns.', '', 'info');
+          co('Prices were checked on 26 December 2026 ($0.042 per million input tokens, output free; Jev 1.16 cost $0.021 until 31 December 2026 UTC). Latency figures are as reported in October 2026 (0.21 s median). Sample outputs in this guide are illustrative, in the exact shape Jev returns.', '', 'info');
       } }
   ];
   JB.CHAPTERS = CH;

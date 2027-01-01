@@ -386,7 +386,7 @@ if "legal_server" in M:
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
 PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "list_recipes", "get_recipe", "jev_status", "legal_state", "legal_accept",
-          "snippet_status", "snippet_reply", "lifetime_status", "lifetime_confirm", "recordings_page", "recordings_all", "recording_link",}  # what was run on which model: no personal data, no text of visitors
+          "snippet_status", "snippet_reply", "lifetime_status", "lifetime_confirm", "recordings_page", "recordings_all", "recording_link", "principle_for", "principles_all",}  # what was run on which model: no personal data, no text of visitors
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue
